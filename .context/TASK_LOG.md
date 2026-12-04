@@ -15,6 +15,48 @@
 
 ---
 
+## [2026-12-02] RakanAI UX Polish & Swappable Floating Draggable Chatbox vs. Slideout Panel
+- **Scope:** `src/features/rakanai/*` (`config.ts`, `storage.ts`, `store.ts`, `RakanAIChatContent.vue`, `RakanAIPanel.vue`, `RakanAILauncher.vue`, `RakanAIRoot.vue`, `index.ts`)
+- **Summary:**
+  - Exposed `54px` (`z-[65]`) on the tucked right-edge launcher (`RakanAILauncher.vue`) so the full `28px` RakanAI mascot icon clears the right scrollbar cleanly at rest.
+  - Updated chat message rendering so follow-up suggestion chips only display on the latest message (automatically hiding previous options once the user clicks or sends a new message) and transient deflection chips (`Rephrase`, `Contact support`) clear once acted on/superseded.
+  - Added **"Refresh / Clear chat"** and **"Switch to Slideout panel / Floating chatbox"** under the header `⋯` overflow menu.
+  - Extracted shared `RakanAIChatContent.vue` so **both** the docked `slideout` panel and the new overlapping 2D-draggable `floating` chatbox share 100% of chat UI/logic, swappable via `DEFAULT_PANEL_MODE` in `src/features/rakanai/config.ts`, the `⋯` menu, or `?rakanai=floating` / `?rakanai=slideout`.
+- **Files:** `src/features/rakanai/config.ts`, `src/features/rakanai/storage.ts`, `src/features/rakanai/store.ts`, `src/features/rakanai/index.ts`, `src/features/rakanai/components/RakanAIChatContent.vue`, `src/features/rakanai/components/RakanAIPanel.vue`, `src/features/rakanai/components/RakanAILauncher.vue`, `src/features/rakanai/components/RakanAIRoot.vue`
+- **Connections Updated:** Added `localStorage` keys `rks.rakanai.panelMode` and `rks.rakanai.floatingPos`; added query params `?rakanai=floating` and `?rakanai=slideout`.
+- **Decisions & Gotchas:** All chat content lives exclusively in `RakanAIChatContent.vue`; `RakanAIPanel.vue` only switches the outer shell (`slideout` vs `floating`), guaranteeing every future change applies to both versions simultaneously.
+- **Open Follow-ups:** None
+
+---
+
+## [2026-12-02] RakanAI Help Assistant: Top-Bar Help Pill, Daily Mascot Wave, Docked Chat Panel & Tucked Launcher
+- **Scope:** App Shell (`TopNav.vue`, `AppShell.vue`), Self-Contained Feature (`src/features/rakanai/*`), Semantic Animations (`src/assets/index.css`), Page Control Hooks (`DashboardView.vue`, `OmnichannelView.vue`, `ContactsView.vue`, `DealsView.vue`, `CampaignsView.vue`, `SettingsView.vue`)
+- **Summary:**
+  - Replaced the top-bar `Tour` pill and `Page Assistance` popover in `TopNav.vue` with a single-click green-accented **Help** pill featuring a circular 20px mascot avatar, hover mascot peek + `"Ask RakanAI"` tooltip (`Press ? anytime`), and a once-per-day waving mascot + speech bubble (`?rakanai=wave` / `?rakanai=reset` overrides, reduced-motion safe).
+  - Built self-contained `src/features/rakanai/` (Pinia store, swappable `RakanAIProvider` + `MockRakanAIProvider`, route-aware `knowledge.ts`, `highlight.ts`, `analytics.ts`, `storage.ts`) powering a responsive assistant panel: desktop `>=1280px` pushes `<main>` content cleanly (400px default, resizable 340–560px), tablet `768–1279px` overlays without backdrop, mobile `<768px` opens as a full-screen sheet.
+  - Added streaming mock answers with bold labels, numbered steps, `"Show me"` highlight chips (wired via `data-help-id` on 6 core views), `"Start tour"` integration (keeps `DashboardInteractiveTour.vue` intact), route-change dividers, thumbs up/down deflection rules, inline support ticket card (`TKT-1xxxx`), and a right-edge tucked vertical-drag floating launcher with `✕` hide + Sonner `"Undo"` toast.
+  - Added placeholder transparent mascot PNGs at `public/rakanai/mascot-avatar.png` and `public/rakanai/mascot-wave.png` (swappable via `RakanMascot.vue`).
+- **Files:** `src/features/rakanai/*` (13 files), `public/rakanai/mascot-avatar.png`, `public/rakanai/mascot-wave.png`, `src/components/layout/TopNav.vue`, `src/components/layout/AppShell.vue`, `src/assets/index.css`, `src/views/DashboardView.vue`, `src/views/OmnichannelView.vue`, `src/views/ContactsView.vue`, `src/views/DealsView.vue`, `src/views/CampaignsView.vue`, `src/views/SettingsView.vue`
+- **Connections Updated:** `AppShell.vue` mounts `RakanAIPanel` + `RakanAIRoot`; `TopNav.vue` mounts `TopBarHelpButton`; `localStorage` keys `rks.rakanai.*` and `sessionStorage` key `rks.rakanai.session`; query params `?rakanai=wave` and `?rakanai=reset`; `?` global keyboard shortcut.
+- **Decisions & Gotchas:** Used `:focus-visible` check in `TopBarHelpButton.vue` so returning focus to the Help button on minimize never triggers the hover/focus tooltip unexpectedly. Kept `src/features/rakanai/` self-contained for easy porting to production; `rks.rakanai.waveShownOn` should move to per-user server storage in production. Note: this repo is Vue 3 + Pinia + vue-sonner (brief referenced React in context).
+- **Open Follow-ups:** Swap placeholder `public/rakanai/mascot-avatar.png` & `public/rakanai/mascot-wave.png` with final brand artwork / animated WebP / Lottie; deploy to Vercel (`git push` / Vercel CLI) when user is ready.
+
+---
+
+## [2026-11-27] Onboarding v2: Clickable Progress Bar Skip & Hash Deep-Linking (`#step1`–`#step6`)
+- **Scope:** Onboarding v2 (`OnboardingTopStepper.vue`, `OnboardingView.vue`) & Standalone HTML Mirror (`html/onboarding-wizard.html`)
+- **Summary:**
+  - Enabled clicking any segment on the top progress bar in `OnboardingTopStepper.vue` (with expanded vertical hit area and hover tint on future segments) so prototype reviewers can freely jump to or skip any step 1–5.
+  - Added two-way URL hash deep-linking in `OnboardingView.vue` supporting `#step1`–`#step6` (plus `#step-N` and `#success`): direct links like `/onboarding#step5` load directly on that step, changing steps updates the URL hash, and live `hashchange` / `route.hash` changes switch steps immediately.
+  - Aligned the fallback plan summary to `Growth` (`RM 350/mo`, `RM 4,200.00` subtotal) so jumping straight to `#step5` renders consistent plan copy and pricing.
+  - Mirrored clickable progress bar and `#step1`–`#step6` hash navigation in `html/onboarding-wizard.html`.
+- **Files:** `src/components/onboarding/v2/OnboardingTopStepper.vue`, `src/views/OnboardingView.vue`, `html/onboarding-wizard.html`
+- **Connections Updated:** Deep link hash params `/onboarding#step1`..`#step6` (and `/onboarding-v2#step1`..`#step6`), `html/onboarding-wizard.html` ↔ `src/views/OnboardingView.vue`
+- **Decisions & Gotchas:** Used `router.replace({ hash })` (and `history.replaceState` in HTML) so stepping doesn't pollute browser history while keeping shareable step URLs in the address bar.
+- **Open Follow-ups:** None
+
+---
+
 ## [2026-11-27] Onboarding v2 Step 5 Redesign: Unified 7-Day Free Trial & Payment Flow
 - **Scope:** Onboarding v2 Step 5 (`StepPaymentMethod.vue`, `OnboardingView.vue`) & Standalone HTML Mirror (`html/onboarding-wizard.html`)
 - **Summary:**

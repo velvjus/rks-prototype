@@ -20,7 +20,7 @@
         </div>
       </div>
 
-      <!-- Segmented Progress Bar -->
+      <!-- Segmented Progress Bar (All steps clickable for direct jump/skip) -->
       <div
         class="grid grid-cols-5 gap-2.5"
         role="progressbar"
@@ -33,14 +33,19 @@
           :key="s"
           type="button"
           @click="onStepClick(s)"
-          :disabled="!isClickable(s)"
-          class="h-1.5 rounded-full transition-all duration-300 focus:outline-none"
-          :class="[
-            currentStep >= s ? 'bg-primary' : 'bg-muted',
-            isClickable(s) ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
-          ]"
-          :title="`Go to step ${s}`"
-        ></button>
+          class="group py-1.5 -my-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
+          :title="`Step ${s}: ${subtitles[s]}`"
+          :aria-label="`Go to step ${s}: ${subtitles[s]}`"
+        >
+          <span
+            class="block h-1.5 w-full rounded-full transition-all duration-300"
+            :class="
+              currentStep >= s
+                ? 'bg-primary group-hover:opacity-80'
+                : 'bg-muted group-hover:bg-primary/40'
+            "
+          ></span>
+        </button>
       </div>
     </div>
   </nav>
@@ -72,17 +77,7 @@ const currentStepSubtitle = computed(() => {
   return subtitles[props.currentStep] || 'Workspace setup';
 });
 
-function isCompleted(id: number) {
-  return props.completedSteps.includes(id);
-}
-
-function isClickable(id: number) {
-  return isCompleted(id) || id <= props.currentStep;
-}
-
 function onStepClick(id: number) {
-  if (isClickable(id)) {
-    emit('changeStep', id);
-  }
+  emit('changeStep', id);
 }
 </script>

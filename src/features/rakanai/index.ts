@@ -1,0 +1,13 @@
+export { default as TopBarHelpButton } from './components/TopBarHelpButton.vue';
+export { default as RakanAIPanel } from './components/RakanAIPanel.vue';
+export { default as RakanAIChatContent } from './components/RakanAIChatContent.vue';
+export { default as RakanAILauncher } from './components/RakanAILauncher.vue';
+export { default as RakanAIRoot } from './components/RakanAIRoot.vue';
+export { default as RakanMascot } from './components/RakanMascot.vue';
+export { DEFAULT_PANEL_MODE, type RakanAIPanelMode } from './config';
+export { useRakanAIStore } from './store';
+export { MockRakanAIProvider, defaultRakanAIProvider } from './provider';
+export { PAGE_KNOWLEDGE, GENERIC_ENTRIES, getPageKnowledge } from './knowledge';
+export { track } from './analytics';
+export { highlightHelpTarget } from './highlight';
+export type * from './types';

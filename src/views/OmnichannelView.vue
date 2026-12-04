@@ -2085,6 +2085,7 @@ nextTick(() => {
 
           <!-- How to Use button (Dev mode trigger) -->
           <button
+            data-help-id="conversations-guide"
             @click="isTutorialOpen = true"
             title="How to Use — Omnichannel Guide"
             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-border bg-card text-[11px] font-semibold text-muted-foreground hover:text-primary hover:border-[var(--primary)]/40 hover:bg-[var(--primary)]/5 transition-all cursor-pointer select-none"
@@ -2100,6 +2101,7 @@ nextTick(() => {
         
         <!-- Compose action button triggers custom modal -->
         <button 
+          data-help-id="conversations-compose"
           @click="isComposeOpen = true"
           class="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors border border-border bg-card cursor-pointer"
         >
@@ -2115,6 +2117,7 @@ nextTick(() => {
         <div class="relative flex-1">
           <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input 
+            data-help-id="conversations-search"
             v-model="searchQuery"
             type="text" 
             placeholder="Search Conversations" 
@@ -2190,6 +2193,7 @@ nextTick(() => {
         
         <!-- Funnel filter button with notification badge 3 to open full-fidelity Filter Modal -->
         <button 
+          data-help-id="conversations-filters"
           @click="isFiltersModalOpen = true"
           title="Open Filters"
           class="relative p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors border border-border bg-card cursor-pointer"
@@ -2751,7 +2755,7 @@ nextTick(() => {
               </span>
               <span class="text-muted-foreground/60 font-normal select-none">•</span>
               <!-- Clickable Assign Agent Dropdown in Header with Search -->
-              <div ref="headerAssignDropdownRef" class="relative inline-block shrink-0">
+              <div ref="headerAssignDropdownRef" data-help-id="conversations-assign" class="relative inline-block shrink-0">
                 <button 
                   @click="isHeaderAssignDropdownOpen = !isHeaderAssignDropdownOpen"
                   class="hover:underline cursor-pointer flex items-center gap-1 font-semibold text-foreground hover:text-foreground transition-colors select-none"
@@ -3544,6 +3548,7 @@ nextTick(() => {
                 Reply
               </button>
               <button 
+                data-help-id="conversations-private-note"
                 @click="composerMode = 'note'"
                 class="px-4 py-1.5 text-xs font-bold transition-all border-b-2 outline-none h-8 flex items-center justify-center cursor-pointer"
                 :class="composerMode === 'note' ? 'border-primary text-primary font-extrabold' : 'border-transparent text-muted-foreground hover:text-foreground'"

@@ -510,6 +510,7 @@ watch(
 
         <div class="flex flex-wrap items-center gap-2.5">
           <Button
+            data-help-id="campaigns-new-email"
             variant="outline"
             class="gap-2 rounded-xl border-border bg-card hover:bg-muted text-foreground cursor-pointer font-semibold text-xs h-9"
             @click="startCampaignWizard('email')"
@@ -518,6 +519,7 @@ watch(
             New Email Campaign
           </Button>
           <Button
+            data-help-id="campaigns-new-whatsapp"
             variant="primary"
             class="gap-2 rounded-xl shadow-sm cursor-pointer font-semibold text-xs h-9"
             @click="startCampaignWizard('whatsapp')"
@@ -586,7 +588,7 @@ watch(
       <!-- Filter Tabs & Search Bar -->
       <div class="bg-card border border-border p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <!-- Channel Filter Pills -->
-        <div class="flex items-center gap-1.5 bg-muted/50 p-1 rounded-xl border border-border self-start">
+        <div data-help-id="campaigns-channel-filter" class="flex items-center gap-1.5 bg-muted/50 p-1 rounded-xl border border-border self-start">
           <button
             @click="channelFilter = 'all'"
             class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"

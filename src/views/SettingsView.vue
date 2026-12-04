@@ -3,7 +3,7 @@
  <div class="flex-1 flex overflow-hidden">
 
  <!-- ═══════════════════ FIXED LIGHT SETTINGS SIDEBAR ═══════════════════ -->
- <aside class="w-64 bg-card border-r border-border flex flex-col shrink-0 h-full select-none z-10 shadow-xs">
+ <aside data-help-id="settings-sidebar" class="w-64 bg-card border-r border-border flex flex-col shrink-0 h-full select-none z-10 shadow-xs">
  <!-- Sidebar Header -->
  <div class="px-5 py-4 border-b border-border flex items-center">
  <h2 class="text-sm font-semibold text-foreground tracking-tight">Settings</h2>
@@ -14,6 +14,7 @@
  <!-- Overview & Search Item -->
  <div>
  <button
+ data-help-id="settings-search-nav"
  @click="switchTab('search')"
  class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left"
  :class="activeTab === 'search' ? 'bg-primary/10 text-primary font-bold shadow-xs' : 'text-muted-foreground hover:bg-muted hover:text-foreground'"
@@ -63,7 +64,7 @@
  </div>
 
  <!-- Centered Search Bar in Middle -->
- <div class="relative w-full">
+ <div data-help-id="settings-search-input" class="relative w-full">
  <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
  <input
  v-model="settingsSearchQuery"

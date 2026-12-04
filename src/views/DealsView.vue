@@ -1397,7 +1397,7 @@ function handleOwnerChange(event: Event) {
       <!-- Left side: View switchers, Add Deal, Stats -->
       <div class="flex items-center gap-3">
         <!-- View Toggle Buttons -->
-        <div class="flex items-center bg-muted p-0.5 rounded-lg border border-border">
+        <div data-help-id="deals-view-toggle" class="flex items-center bg-muted p-0.5 rounded-lg border border-border">
           <button
             @click="currentView = 'kanban'"
             :class="[
@@ -1432,6 +1432,7 @@ function handleOwnerChange(event: Event) {
 
         <!-- Add Deal Button -->
         <button
+          data-help-id="deals-add"
           @click="showAddDealModal = true"
           class="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs px-3 py-1.5 rounded-md shadow-sm transition-all cursor-pointer"
         >
@@ -1446,7 +1447,7 @@ function handleOwnerChange(event: Event) {
       </div>
 
       <!-- Center: Search input -->
-      <div class="flex-1 max-w-md mx-6 relative">
+      <div data-help-id="deals-search" class="flex-1 max-w-md mx-6 relative">
         <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <input
           v-model="searchQuery"
@@ -1471,6 +1472,7 @@ function handleOwnerChange(event: Event) {
 
         <!-- Filter trigger button -->
         <button
+          data-help-id="deals-filters"
           @click="showFiltersModal = true"
           class="flex items-center gap-1.5 border border-border rounded-lg px-3 py-1.5 text-xs bg-card text-foreground hover:bg-muted/50 transition-colors relative cursor-pointer"
         >
@@ -1485,7 +1487,7 @@ function handleOwnerChange(event: Event) {
         </button>
 
         <!-- User profile mock selector / Agent Filter dropdown -->
-        <div class="relative">
+        <div data-help-id="deals-agent-filter" class="relative">
           <button
             @click="showAgentDropdown = !showAgentDropdown"
             class="flex items-center gap-2 hover:bg-muted/50 px-2 py-1 rounded-lg border border-border transition-colors bg-card text-foreground text-xs font-semibold cursor-pointer h-8"

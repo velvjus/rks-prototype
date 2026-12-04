@@ -8,7 +8,7 @@
     <header class="bg-card/95 backdrop-blur-md border-b border-border/90 px-6 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shrink-0 z-20">
       <div class="flex items-center gap-3">
         <!-- Navigation Tab Switcher -->
-        <nav class="flex items-center p-1 bg-muted/70 rounded-xl border border-border" role="tablist" aria-label="Dashboard views">
+        <nav data-help-id="dashboard-tabs" class="flex items-center p-1 bg-muted/70 rounded-xl border border-border" role="tablist" aria-label="Dashboard views">
           <button
             v-for="tab in tabs"
             :key="tab.id"
@@ -33,6 +33,7 @@
         <div class="relative">
           <button
             data-tour="date-range-btn"
+            data-help-id="dashboard-date-range"
             @click="isDateOpen = !isDateOpen"
             class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-card border border-border hover:border-input text-foreground rounded-lg text-xs font-medium shadow-xs transition-colors cursor-pointer"
             aria-haspopup="true"
@@ -74,6 +75,7 @@
 
         <div class="flex items-center gap-2" data-tour="header-actions">
         <button
+          data-help-id="dashboard-export-csv"
           @click="triggerExport"
           class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-primary hover:bg-primary/90 active:scale-[0.98] text-primary-foreground rounded-lg text-xs font-bold shadow-md shadow-primary/20 transition-all cursor-pointer"
           title="Download full analytics dataset as CSV"
@@ -85,6 +87,7 @@
         <!-- Kebab Menu (3 dots) -->
         <div class="relative">
           <button
+            data-help-id="dashboard-kebab"
             @click="isKebabOpen = !isKebabOpen"
             class="relative h-8 w-8 inline-flex items-center justify-center bg-card border border-border hover:border-input text-muted-foreground hover:text-foreground rounded-lg text-xs font-medium shadow-xs transition-colors cursor-pointer"
             :title="hasSampleData ? 'More actions (Prepopulated sample data active)' : 'More actions'"
@@ -251,7 +254,7 @@
             </div>
 
             <!-- 2. Active Pipeline Value -->
-            <div class="bg-card border border-border p-5 rounded-2xl shadow-xs flex flex-col justify-between h-[154px] hover:border-input transition-colors">
+            <div data-help-id="dashboard-active-pipeline" class="bg-card border border-border p-5 rounded-2xl shadow-xs flex flex-col justify-between h-[154px] hover:border-input transition-colors">
               <div>
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-1.5 group relative">
@@ -333,6 +336,7 @@
               <div class="flex items-center gap-2">
                 <button
                   data-tour="stale-deals-btn"
+                  data-help-id="dashboard-stale-deals"
                   @click="nudgeAllStaleDeals"
                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-warning/10 hover:bg-warning/20 text-warning border border-warning/30 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                   :title="hasSampleData ? 'Send automated WhatsApp follow-ups to 27 deals inactive for >3 days' : 'No stale deals requiring follow-up'"

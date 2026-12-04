@@ -838,6 +838,7 @@ const downloadSampleCsvTemplate = () => {
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <Button
+          data-help-id="contacts-import"
           variant="outline"
           class="gap-2 rounded-xl border-border bg-card hover:bg-muted text-foreground cursor-pointer font-semibold text-xs h-9"
           @click="openImportModal"
@@ -846,6 +847,7 @@ const downloadSampleCsvTemplate = () => {
           Import
         </Button>
         <Button
+          data-help-id="contacts-add"
           variant="primary"
           class="gap-2 shadow-sm rounded-xl cursor-pointer hover:scale-[1.01] active:scale-[0.98] transition-all text-xs h-9"
           @click="openAddDialog"
@@ -946,7 +948,7 @@ const downloadSampleCsvTemplate = () => {
     <div class="bg-card border border-border p-4 rounded-2xl shadow-sm space-y-4">
       <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <!-- Search bar -->
-        <div class="relative flex-1 max-w-lg">
+        <div data-help-id="contacts-search" class="relative flex-1 max-w-lg">
           <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             v-model="searchQuery"
@@ -964,7 +966,7 @@ const downloadSampleCsvTemplate = () => {
         </div>
 
         <!-- Filters controls toggles -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div data-help-id="contacts-filters" class="flex flex-wrap items-center gap-2">
           <!-- Status Select -->
           <div class="flex flex-col gap-1">
             <span class="text-[10px] text-muted-foreground uppercase font-bold tracking-wider px-1">Status</span>

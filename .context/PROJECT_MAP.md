@@ -6,11 +6,11 @@
 
 ## 1. Recent Activity (Last 5 Tasks)
 
+- **2026-12-02** — Added swappable RakanAI panel architecture (`config.ts` `DEFAULT_PANEL_MODE`, shared `RakanAIChatContent.vue`) supporting both docked `slideout` and overlapping 2D-draggable `floating` chatbox (`?rakanai=floating|slideout` & `⋯` menu), added `Refresh / Clear chat` in `⋯`, hid follow-up options on previous messages, and widened tucked launcher peek to `54px` clear of scrollbar.
+- **2026-12-02** — Rebuilt the top-bar Help button as **RakanAI** (`src/features/rakanai/`): removed the Help popover and top-bar Tour pill, added one-click mascot Help pill with hover peek + daily attention wave (`?rakanai=wave` / `?rakanai=reset`), desktop-push/tablet-overlay/mobile-sheet chat panel, mock AI provider + `data-help-id` highlights across 6 views, deflection rules + inline ticket form, and right-edge tucked launcher.
+- **2026-11-27** — Enabled free-jump clicking on all 5 Onboarding v2 progress bar segments (`OnboardingTopStepper.vue`) and added two-way URL hash deep-linking (`#step1`–`#step6`, `#success`) in `OnboardingView.vue` and `html/onboarding-wizard.html`.
 - **2026-11-27** — Redesigned Onboarding v2 Step 5 (`StepPaymentMethod.vue`, `OnboardingView.vue`) and `html/onboarding-wizard.html`: unified 7-day free trial flow (`TRIAL_DAYS = 7`) with **Add card now** (default) vs **Add card later**, single dark-header Plan Summary card, 3-section embedded card/billing/MyInvois form (Malaysia/+60 default, inline blur & submit validation), and single always-enabled **Start free trial** footer CTA.
 - **2026-11-21** — Updated Onboarding v2 Step 1 (`StepCompanyNameType.vue`, `OnboardingView.vue`, `OnboardingTopStepper.vue`) and `html/onboarding-wizard.html`: replaced Company Type with "How will your company use RakanSales?" (Sales & Lead Management / Customer & Service Support), added optional Referral Code field, and standardized step CTA buttons to `"Next"`.
-- **2026-11-21** — Built Storylane/Supademo-style interactive dashboard walkthrough (`DashboardInteractiveTour.vue`), added on-demand `Tour` button beside Help in `TopNav.vue`, and added `--tour-scrim` / `--tour-callout*` tokens (`index.css`).
-- **2026-11-21** — Set up `.context/` project map & task logging system (`PROJECT_MAP.md`, `TASK_LOG.md`, `scripts/check-map.cjs`, `AGENTS.md` continuity rules).
-- **2026-11-02** (`e166597`) — Updated CSS semantic tokens (`src/assets/index.css`), `colorTokensData.ts`, and `GuidelinesView.vue`.
 
 ---
 
@@ -79,15 +79,17 @@
 
 Keep these links intact whenever editing related files:
 
-### Pinia Stores (`src/stores/`)
+### Pinia Stores (`src/stores/` & Feature Stores)
 - `src/stores/ui.ts` — controls `isSidebarCollapsed`, `activeParentItem`, `isSecondaryPanelOpen`, and `isDashboardTourOpen` across `AppShell.vue`, `TopNav.vue`, `Sidebar.vue`, `SecondaryPanel.vue`, and `DashboardView.vue`.
 - `src/stores/partner.ts` — shared across all 6 Partner views + `PartnerTrackSwitcher.vue` (mounted globally inside `AppShell.vue` for `/partner/*` routes except `/partner/register`) + `SecondaryPanel.vue` (dynamically swaps Partner submenu labels/badges between Referral vs. Sales track).
 - `src/stores/webforms.ts` — shared across all 5 views in `src/views/webforms/`.
+- `src/features/rakanai/store.ts` — self-contained RakanAI Help assistant store (panel open/resize, chat messages, mock streaming provider, daily wave, tucked launcher, page guide modal) mounted via `TopNav.vue` + `AppShell.vue`.
 
 ### Shared `localStorage` Keys
 | Key | Writers | Readers | Purpose |
 |---|---|---|---|
 | `rks-theme` / `rks-dark` | `src/composables/useTheme.ts` | `useTheme.ts`, `useChartTheme.ts` | Persists `light` / `dark` / `system` theme mode & reactive chart theming |
+| `rks.rakanai.*` (`waveShownOn`, `openedOn`, `panelWidth`, `panelMode`, `floatingPos`, `launcherY`, `launcherHidden`) + `sessionStorage[rks.rakanai.session]` | `src/features/rakanai/store.ts` | `src/features/rakanai/*` | Persists daily wave date, panel width/mode (`slideout` \| `floating`), floating `(x,y)` position, tucked launcher state, and cross-route chat session |
 | `rakansales_crm_setup_checklist_v5` | `SetupWizardView.vue`, `CrmSetupStatusBar.vue` | `SetupWizardView.vue`, `CrmSetupStatusBar.vue` | Syncs setup checklist progress between Setup Wizard and Dashboard top bar |
 | `rakansales_has_sample_data` | `OnboardingView.vue`, `DashboardView.vue` | `DashboardView.vue` | Toggles prepopulated sample analytics data & kebab dot indicator |
 | `rks_partner_track` | `src/stores/partner.ts` | `src/stores/partner.ts` | Persists active Partner Portal track (`referral` vs. `sales`) |
@@ -96,12 +98,14 @@ Keep these links intact whenever editing related files:
 
 ### Deep Links, Query Params & Redirects
 - `/` → redirects to `/dashboard`
+- `?rakanai=wave` / `?rakanai=reset` / `?rakanai=floating` / `?rakanai=slideout` — forces daily wave, resets local/session state, or swaps panel mode (`RakanAIRoot.vue`)
 - `/settings/ai-assistants` → redirects to `/settings?tab=ai-assistants` (`SettingsView.vue` watches `route.query.tab`)
 - `/campaigns?channel=whatsapp|email` & `/campaigns?create=whatsapp|email` — read by `CampaignsView.vue` from `SecondaryPanel.vue` links
 - `/partner/earnings` → redirects to `/partner/commissions`
+- `/onboarding#step1`..`#step6` (and `#success`) — direct step deep-linking & URL sync in `OnboardingView.vue` (mirrored in `html/onboarding-wizard.html`)
 
 ### Shell & Hidden Navigation Coupling
-- **`src/components/layout/AppShell.vue`** wraps all non-`standalone` routes with `TopNav.vue` + `Sidebar.vue` + `SecondaryPanel.vue`.
+- **`src/components/layout/AppShell.vue`** wraps all non-`standalone` routes with `TopNav.vue` + `Sidebar.vue` + `SecondaryPanel.vue` + `RakanAIPanel` + `RakanAIRoot`.
 - **`Sidebar.vue`** has **two stealth hover-only items** below Settings (`opacity-0 hover:opacity-100`):
   - **Hidden** → opens secondary menu for AI Assistants, Setup Wizard, Partner Registration, Onboarding v2/v1, Auth Flow, Design System, Guidelines.
   - **Partners** → opens Partner Portal submenu.

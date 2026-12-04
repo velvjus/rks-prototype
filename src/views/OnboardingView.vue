@@ -250,8 +250,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import confetti from 'canvas-confetti';
 import { ArrowRight, ArrowLeft, Check, Loader2, LayoutDashboard } from 'lucide-vue-next';
 
@@ -263,10 +263,22 @@ import StepPlanSelection from '@/components/onboarding/v2/StepPlanSelection.vue'
 import StepPaymentMethod from '@/components/onboarding/v2/StepPaymentMethod.vue';
 
 const router = useRouter();
+const route = useRoute();
 const paymentStepRef = ref<InstanceType<typeof StepPaymentMethod> | null>(null);
 
 // Single source of truth for trial length across Step 5 & Step 6
 const TRIAL_DAYS = 7;
+
+function parseStepFromHash(hash: string): number | null {
+  if (!hash) return null;
+  const cleaned = hash.trim().toLowerCase().replace(/^#/, '');
+  if (cleaned === 'success') return 6;
+  const match = cleaned.match(/^(?:step-?)?([1-6])$/);
+  return match ? Number(match[1]) : null;
+}
+
+const initialHash = route.hash || (typeof window !== 'undefined' ? window.location.hash : '');
+const initialStep = parseStepFromHash(initialHash) ?? 1;
 
 const trialEndDateLabel = computed(() => {
   const endDate = new Date();
@@ -285,9 +297,54 @@ const trialEndDateLabel = computed(() => {
 // 4 = Plan (Choose Plan)
 // 5 = Payment Method (Add card now / Add card later)
 // 6 = Success Screen
-const currentStep = ref(1);
+const currentStep = ref(initialStep);
 const completedSteps = ref<number[]>([]);
 const isProvisioning = ref(false);
+
+function syncHash(stepNum: number) {
+  const targetHash = `#step${stepNum}`;
+  if (route.hash.toLowerCase() !== targetHash) {
+    router.replace({ hash: targetHash });
+  }
+}
+
+function applyHash(hash: string) {
+  const parsed = parseStepFromHash(hash);
+  if (parsed !== null && parsed !== currentStep.value) {
+    isProvisioning.value = false;
+    currentStep.value = parsed;
+    if (parsed === 6) {
+      fireConfetti();
+    }
+  }
+}
+
+watch(
+  () => route.hash,
+  (newHash) => {
+    applyHash(newHash);
+  }
+);
+
+watch(currentStep, (stepNum) => {
+  syncHash(stepNum);
+});
+
+function onWindowHashChange() {
+  applyHash(window.location.hash);
+}
+
+onMounted(() => {
+  syncHash(currentStep.value);
+  if (currentStep.value === 6) {
+    fireConfetti();
+  }
+  window.addEventListener('hashchange', onWindowHashChange);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', onWindowHashChange);
+});
 
 const formData = reactive({
   business: {
@@ -358,7 +415,7 @@ const selectedPlanSummary = computed(() => {
     pro: { name: 'Pro', price: yearly ? 'RM 750/mo (billed annually)' : 'RM 950/mo' },
     enterprise: { name: 'Enterprise', price: 'Custom pricing' },
   };
-  return map[formData.plan.selectedPlan] || { name: 'Pro', price: yearly ? 'RM 750/mo (billed annually)' : 'RM 950/mo' };
+  return map[formData.plan.selectedPlan] || { name: 'Growth', price: yearly ? 'RM 350/mo (billed annually)' : 'RM 450/mo' };
 });
 
 const selectedPlanName = computed(() => selectedPlanSummary.value.name);
@@ -464,6 +521,7 @@ function prevAction() {
 }
 
 function goToStep(stepNum: number) {
+  isProvisioning.value = false;
   currentStep.value = stepNum;
   if (stepNum === 6) {
     fireConfetti();
