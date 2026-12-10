@@ -15,6 +15,33 @@
 
 ---
 
+## [2026-12-10] Appointments Polish, Public Booking Flow with Mascot & Modernized AI Booking Simulator
+- **Scope:** Appointments (`src/stores/appointments.ts`, `src/views/CalendarView.vue`, `src/views/AppointmentSettingsView.vue`, `src/views/BookingPagesView.vue`, `src/views/BookingSimulationView.vue`, `src/components/appointments/*`, `src/router/index.ts`, `src/components/layout/SecondaryPanel.vue`, `public/appointments/mascot-booking-confirmed.png`)
+- **Summary:**
+  - Scrubbed all seed data in `src/stores/appointments.ts` (`rakansales_appointments_v3`) and quick-add contacts to 100% fictional, video-recording-safe personas (`Alex Morgan`, `Aina Sofea`, `@*.example`, `demo.rakansales.com/book/...`).
+  - Compacted Calendar left sidebar (`w-56`), locked top Calendar header to one single row (`flex-nowrap` with kebab `⋯` menu for filters/settings/holidays), and redesigned `AppointmentModal.vue` with progressive disclosure (5 core essentials + collapsible `Notes & Agenda` and `Location & Attachments` accordions).
+  - Decluttered Appointment Type cards (`AppointmentTypesTab.vue`) with a duration badge, header warning icon + hover tooltip (clicking opens Integrations), subtle hover drop shadow, and `?type=<slug>` preview links; converted `GeneralSettingsTab.vue` into 3 collapsible read-first summary cards with inline `Edit` / `Save`.
+  - Built the interactive 3-step Public Booking Flow in `BookingPagesView.vue` (week strip + dynamic availability/holiday slots → guest details → enhanced Booking Confirmed screen featuring the 3D RakanSales mascot, real `.ics` download, Google Calendar link, and live Calendar sync), and split/modernized the AI Chat Booking Simulator into `/appointments/booking-simulation` (`BookingSimulationView.vue`).
+- **Files:** `src/stores/appointments.ts`, `src/views/CalendarView.vue`, `src/components/appointments/calendar/AppointmentModal.vue`, `src/components/appointments/settings/AppointmentTypesTab.vue`, `src/components/appointments/settings/AppointmentTypeDrawer.vue`, `src/components/appointments/settings/GeneralSettingsTab.vue`, `src/views/BookingPagesView.vue`, `src/views/BookingSimulationView.vue`, `src/router/index.ts`, `src/components/layout/SecondaryPanel.vue`, `public/appointments/mascot-booking-confirmed.png`
+- **Connections Updated:** Added `/appointments/booking-simulation` route & `AI Booking Sim` submenu item in `SecondaryPanel.vue`; upgraded `/appointments/booking-pages` to `fullWidth` with `?type=<bookingSlug>` deep-linking; bumped `localStorage` key to `rakansales_appointments_v3`.
+- **Decisions & Gotchas:** Verified all 4 Appointments views (`/appointments/calendar`, `/appointments/settings`, `/appointments/booking-pages`, `/appointments/booking-simulation`) in Light and Dark Mode at `1440×900` with 0 console errors and 0 token violations.
+- **Open Follow-ups:** Build dedicated `Availability` view if needed separately from per-type availability.
+
+---
+
+## [2026-12-10] Appointments Module Redesign (Calendar + Appointments Settings)
+- **Scope:** Appointments (`src/stores/appointments.ts`, `src/views/AppointmentSettingsView.vue`, `src/views/CalendarView.vue`, `src/components/appointments/*`, `src/router/index.ts`, `src/components/layout/SecondaryPanel.vue`, `src/views/SettingsView.vue`)
+- **Summary:**
+  - Audited live staging Appointments module (`staging.rakansales.com`) and imported all features into a shared `useAppointmentsStore` (`rakansales_appointments_v2` in `localStorage`) with semantic token colors only.
+  - Built `/appointments/settings` (`AppointmentSettingsView.vue`) with showcase-grade **Appointment Types** cards across `All` / `General` / `Individual` / `Team` (live active switch, duplicate/delete, structured duration/video/visibility/availability/buffer/booking metadata, contextual meeting-integration warnings, 1-click Copy Link), a 3-tab slide-over `AppointmentTypeDrawer.vue` (`Basics`, `Assignment & Booking`, `Availability`), **General** tab (booking window, notice, Email/WhatsApp reminders, system/CSV public holidays), and **Integrations** tab (Google/Outlook/iCloud + Google Meet/Microsoft Teams/Zoom).
+  - Rebuilt `/appointments/calendar` (`CalendarView.vue`) with full-width zero-clipping layout, collapsible left rail, accurate visible-calendar status filters, team calendar manager (`ManageCalendarsModal.vue`), holidays overlay, `Month`/`Week`/`Day`/`Agenda` views, smart-syncing `AppointmentModal.vue`, and 1-click status `AppointmentDetailDrawer.vue`.
+- **Files:** `src/stores/appointments.ts`, `src/views/AppointmentSettingsView.vue`, `src/views/CalendarView.vue`, `src/components/appointments/settings/AppointmentTypesTab.vue`, `src/components/appointments/settings/AppointmentTypeDrawer.vue`, `src/components/appointments/settings/GeneralSettingsTab.vue`, `src/components/appointments/settings/IntegrationsTab.vue`, `src/components/appointments/calendar/AppointmentModal.vue`, `src/components/appointments/calendar/AppointmentDetailDrawer.vue`, `src/components/appointments/calendar/ManageCalendarsModal.vue`, `src/router/index.ts`, `src/components/layout/SecondaryPanel.vue`, `src/views/SettingsView.vue`
+- **Connections Updated:** Added `/appointments/settings` (`fullWidth`), `/settings/appointments` redirect → `/appointments/settings`, `fullWidth` on `/appointments/calendar`; wired `Settings` in `SecondaryPanel.vue` and `Appointments` directory item in `SettingsView.vue`; added `useAppointmentsStore` + `rakansales_appointments_v2` `localStorage` key.
+- **Decisions & Gotchas:** Used `JSON.parse(JSON.stringify(...))` instead of `structuredClone` when cloning reactive Pinia objects; used `<Teleport to="body">` with `z-[90]` and `Escape` listeners on slide-over drawers so they render cleanly above `TopNav`. Verified in light and dark mode with 0 console errors and 0 token violations.
+- **Open Follow-ups:** Wire `BookingPagesView.vue` to dynamically list/preview types from `useAppointmentsStore`; build dedicated `Availability` view if needed separately from per-type availability.
+
+---
+
 ## [2026-12-02] RakanAI UX Polish & Swappable Floating Draggable Chatbox vs. Slideout Panel
 - **Scope:** `src/features/rakanai/*` (`config.ts`, `storage.ts`, `store.ts`, `RakanAIChatContent.vue`, `RakanAIPanel.vue`, `RakanAILauncher.vue`, `RakanAIRoot.vue`, `index.ts`)
 - **Summary:**

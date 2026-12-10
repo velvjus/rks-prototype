@@ -79,12 +79,30 @@ const router = createRouter({
     {
       path: '/appointments/calendar',
       name: 'calendar',
-      component: () => import('../views/CalendarView.vue')
+      component: () => import('../views/CalendarView.vue'),
+      meta: { fullWidth: true }
+    },
+    {
+      path: '/appointments/settings',
+      name: 'appointment-settings',
+      component: () => import('../views/AppointmentSettingsView.vue'),
+      meta: { fullWidth: true }
+    },
+    {
+      path: '/settings/appointments',
+      name: 'settings-appointments-redirect',
+      redirect: '/appointments/settings'
     },
     {
       path: '/appointments/booking-pages',
       name: 'booking-pages',
-      component: () => import('../views/BookingPagesView.vue')
+      component: () => import('../views/BookingPagesView.vue'),
+      meta: { fullWidth: true }
+    },
+    {
+      path: '/appointments/booking-simulation',
+      name: 'booking-simulation',
+      component: () => import('../views/BookingSimulationView.vue')
     },
     {
       path: '/dashboard',

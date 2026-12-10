@@ -2142,7 +2142,7 @@ import {
  Bot, Clock, Target, MessageSquareQuote, Sliders, Webhook,
  ShoppingBag, Building, CreditCard, History, BookOpen, Layers,
  ExternalLink, Inbox, User, HelpCircle, ArrowUpRight, ChevronRight,
- AlertCircle, Info, RefreshCw, Cpu
+ AlertCircle, Info, RefreshCw, Cpu, Calendar
 } from 'lucide-vue-next';
 
 const route = useRoute();
@@ -2312,6 +2312,10 @@ const activeTab = ref('search');
 const settingsSearchQuery = ref('');
 
 function switchTab(tabId: string) {
+ if (tabId === 'appointments') {
+  router.push('/appointments/settings');
+  return;
+ }
  activeTab.value = tabId;
  router.push({ path: '/settings', query: tabId === 'search' ? {} : { tab: tabId } });
 }
@@ -2365,6 +2369,7 @@ const settingsGroups: SettingsGroupDef[] = [
  { id: 'sla', name: 'SLA', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Service level agreement policies, first-response targets, and breach escalations.', icon: Clock, keywords: ['service level', 'response time', 'resolution', 'breach', 'escalation'] },
  { id: 'revenue-targets', name: 'Revenue Targets', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Pipeline quotas, quarterly targets, and closed-won commission goals per agent.', icon: Target, keywords: ['quotas', 'pipeline goals', 'sales targets', 'commissions', 'attainment'] },
  { id: 'web-forms', name: 'Web Forms', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Lead generation forms with embed codes, field builders, and conversion tracking.', icon: FileText, keywords: ['forms', 'lead capture', 'embed', 'landing page', 'inquiry'] },
+ { id: 'appointments', name: 'Appointments', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Appointment types, round-robin assignment, booking rules, reminders, public holidays, and calendar integrations.', icon: Calendar, badge: 'New', keywords: ['appointments', 'calendar', 'booking', 'schedule', 'holidays', 'reminders', 'google meet', 'round robin'] },
  ]
  },
  {

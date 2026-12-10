@@ -173,8 +173,9 @@ const menuConfigs: Record<string, MenuConfig> = {
         items: [
           { label: 'Calendar', icon: Calendar, route: '/appointments/calendar' },
           { label: 'Booking Pages', icon: Layout, route: '/appointments/booking-pages' },
+          { label: 'AI Booking Sim', icon: Bot, route: '/appointments/booking-simulation' },
           { label: 'Availability', icon: Clock },
-          { label: 'Settings', icon: SettingsIcon },
+          { label: 'Settings', icon: SettingsIcon, route: '/appointments/settings' },
         ],
       },
     },
