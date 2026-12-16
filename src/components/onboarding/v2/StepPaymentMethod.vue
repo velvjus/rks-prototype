@@ -16,48 +16,7 @@
       role="radiogroup"
       aria-label="Choose when to add a payment method"
     >
-      <!-- Left Card: Add card now (default) -->
-      <button
-        type="button"
-        role="radio"
-        @click="setMode('now')"
-        :aria-checked="modelValue.mode === 'now'"
-        :class="[
-          'p-4 rounded-2xl border transition-all duration-150 cursor-pointer flex items-start gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-          modelValue.mode === 'now'
-            ? 'border-primary bg-primary/10 ring-2 ring-primary/15 shadow-xs'
-            : 'border-border bg-card hover:bg-muted/50'
-        ]"
-      >
-        <div
-          :class="[
-            'w-9 h-9 rounded-xl flex items-center justify-center transition-colors shrink-0',
-            modelValue.mode === 'now'
-              ? 'bg-primary text-primary-foreground shadow-2xs'
-              : 'bg-muted text-muted-foreground'
-          ]"
-        >
-          <CreditCard class="w-4.5 h-4.5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-semibold text-foreground leading-snug">Add card now</div>
-          <p class="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-            Renews automatically when your trial ends
-          </p>
-        </div>
-        <span
-          :class="[
-            'w-4.5 h-4.5 rounded-full flex items-center justify-center transition-colors shrink-0 mt-0.5',
-            modelValue.mode === 'now'
-              ? 'bg-primary text-primary-foreground'
-              : 'border border-input bg-background'
-          ]"
-        >
-          <Check v-if="modelValue.mode === 'now'" class="w-3 h-3 stroke-[3]" />
-        </span>
-      </button>
-
-      <!-- Right Card: Add card later -->
+      <!-- Left Card: Add card later (default) -->
       <button
         type="button"
         role="radio"
@@ -97,51 +56,101 @@
           <Check v-if="modelValue.mode === 'later'" class="w-3 h-3 stroke-[3]" />
         </span>
       </button>
+
+      <!-- Right Card: Add card now -->
+      <button
+        type="button"
+        role="radio"
+        @click="setMode('now')"
+        :aria-checked="modelValue.mode === 'now'"
+        :class="[
+          'p-4 rounded-2xl border transition-all duration-150 cursor-pointer flex items-start gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          modelValue.mode === 'now'
+            ? 'border-primary bg-primary/10 ring-2 ring-primary/15 shadow-xs'
+            : 'border-border bg-card hover:bg-muted/50'
+        ]"
+      >
+        <div
+          :class="[
+            'w-9 h-9 rounded-xl flex items-center justify-center transition-colors shrink-0',
+            modelValue.mode === 'now'
+              ? 'bg-primary text-primary-foreground shadow-2xs'
+              : 'bg-muted text-muted-foreground'
+          ]"
+        >
+          <CreditCard class="w-4.5 h-4.5" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-foreground leading-snug">Add card now</div>
+          <p class="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+            Renews automatically when your trial ends
+          </p>
+        </div>
+        <span
+          :class="[
+            'w-4.5 h-4.5 rounded-full flex items-center justify-center transition-colors shrink-0 mt-0.5',
+            modelValue.mode === 'now'
+              ? 'bg-primary text-primary-foreground'
+              : 'border border-input bg-background'
+          ]"
+        >
+          <Check v-if="modelValue.mode === 'now'" class="w-3 h-3 stroke-[3]" />
+        </span>
+      </button>
     </div>
 
     <!-- 4. Plan Summary Card (Single unified design for both states) -->
     <div class="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
-      <!-- Dark Header Band -->
-      <div class="bg-rail text-rail-foreground px-4 py-3.5 flex items-center justify-between gap-3 border-b border-rail-border">
+      <!-- White Hero Summary Strip (RM 0.00 Due today as primary focal point) -->
+      <div class="bg-card px-4 sm:px-5 py-4 flex items-center justify-between gap-4 border-b border-border">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-xs">
+          <div
+            :class="[
+              'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs transition-colors',
+              planIconBadgeClass
+            ]"
+          >
             <Sparkles class="w-5 h-5 stroke-[2.25]" />
           </div>
           <div class="min-w-0">
-            <div class="text-xs font-semibold text-rail-foreground truncate">
+            <div class="text-sm font-semibold text-foreground truncate">
               {{ planName }} Plan · {{ trialDays }}-day free trial
             </div>
-            <p class="text-[11px] text-rail-muted-foreground truncate mt-0.5">
+            <p class="text-xs text-muted-foreground truncate mt-0.5">
               Then {{ planPriceLabel }} · Cancel anytime
             </p>
           </div>
         </div>
 
         <div class="text-right shrink-0">
-          <div class="text-base font-bold text-primary tabular-nums leading-none">RM 0.00</div>
-          <div class="text-[10px] font-medium text-rail-muted-foreground mt-1">Due today</div>
+          <div class="text-2xl font-extrabold text-primary tabular-nums tracking-tight leading-none">
+            RM 0.00
+          </div>
+          <div class="text-[11px] font-semibold text-muted-foreground mt-1">
+            Due today
+          </div>
         </div>
       </div>
 
-      <!-- Summary Breakdown & Single Status Line -->
-      <div class="p-4 sm:p-5 space-y-3">
-        <div class="space-y-2 text-xs">
-          <div class="flex items-center justify-between text-muted-foreground">
+      <!-- Subordinate Future-Billing Breakdown & Single Status Line -->
+      <div class="bg-muted/35 px-4 sm:px-5 py-3.5 space-y-3">
+        <div class="space-y-1.5 text-xs text-muted-foreground">
+          <div class="flex items-center justify-between gap-3">
             <span>{{ planName }} plan ({{ billingCycleLabel }})</span>
-            <span class="tabular-nums font-medium text-foreground">{{ formattedSubtotal }}</span>
+            <span class="tabular-nums">{{ formattedSubtotal }}</span>
           </div>
-          <div v-if="!isEnterprise" class="flex items-center justify-between text-muted-foreground">
+          <div v-if="!isEnterprise" class="flex items-center justify-between gap-3">
             <span>Estimated taxes (8% SST)</span>
-            <span class="tabular-nums font-medium text-foreground">{{ formattedTax }}</span>
+            <span class="tabular-nums">{{ formattedTax }}</span>
           </div>
-          <div class="flex items-center justify-between pt-2.5 border-t border-border">
-            <span class="font-semibold text-foreground">Total after {{ trialDays }}-day trial</span>
-            <span class="font-bold text-foreground tabular-nums">{{ formattedTotal }}</span>
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-border/70">
+            <span class="font-medium text-muted-foreground">Total after {{ trialDays }}-day trial</span>
+            <span class="font-semibold text-muted-foreground tabular-nums">{{ formattedTotal }}</span>
           </div>
         </div>
 
         <!-- Single Status Line (Only text that changes between states) -->
-        <p class="pt-3 border-t border-border text-xs text-muted-foreground leading-relaxed">
+        <p class="pt-2.5 border-t border-border/70 text-xs text-muted-foreground leading-relaxed">
           <template v-if="modelValue.mode === 'now'">
             <template v-if="isEnterprise">
               Custom billing terms begin on <strong class="font-semibold text-foreground">{{ trialEndDateLabel }}</strong>. Cancel anytime before then.
@@ -744,6 +753,16 @@ const billingCycleLabel = computed(() =>
 );
 
 const isEnterprise = computed(() => props.planId === 'enterprise');
+
+const planIconBadgeClass = computed(() => {
+  const map: Record<string, string> = {
+    basic: 'bg-plan-basic text-plan-foreground',
+    growth: 'bg-plan-growth text-plan-foreground',
+    pro: 'bg-plan-pro text-plan-foreground',
+    enterprise: 'bg-plan-enterprise text-plan-foreground',
+  };
+  return map[props.planId] ?? map.growth;
+});
 
 const numericSubtotal = computed(() => {
   const yearly = props.billingCycle === 'yearly';

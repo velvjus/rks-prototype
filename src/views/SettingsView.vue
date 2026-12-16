@@ -2,151 +2,109 @@
  <div class="h-full flex flex-col bg-background overflow-hidden text-sm">
  <div class="flex-1 flex overflow-hidden">
 
- <!-- ═══════════════════ FIXED LIGHT SETTINGS SIDEBAR ═══════════════════ -->
- <aside data-help-id="settings-sidebar" class="w-64 bg-card border-r border-border flex flex-col shrink-0 h-full select-none z-10 shadow-xs">
- <!-- Sidebar Header -->
- <div class="px-5 py-4 border-b border-border flex items-center">
- <h2 class="text-sm font-semibold text-foreground tracking-tight">Settings</h2>
- </div>
-
- <!-- Sidebar Navigation List -->
- <div class="flex-1 overflow-y-auto p-3 space-y-4 custom-settings-scrollbar">
- <!-- Overview & Search Item -->
- <div>
- <button
- data-help-id="settings-search-nav"
- @click="switchTab('search')"
- class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left"
- :class="activeTab === 'search' ? 'bg-primary/10 text-primary font-bold shadow-xs' : 'text-muted-foreground hover:bg-muted hover:text-foreground'"
- >
- <Search class="w-4 h-4 text-muted-foreground" :class="{ 'text-primary': activeTab === 'search' }" />
- <span class="flex-1">Search Settings</span>
- <span class="text-[9px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded font-mono">⌘K</span>
- </button>
- </div>
-
- <!-- Groups 1 to 4 -->
- <div v-for="group in settingsGroups" :key="group.id" class="space-y-1">
- <h3 class="px-3 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
- {{ group.title }}
- </h3>
- <button
- v-for="item in group.items"
- :key="item.id"
- @click="switchTab(item.id)"
- class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer text-left"
- :class="activeTab === item.id ? 'bg-primary/10 text-primary font-bold shadow-xs' : 'text-muted-foreground hover:bg-muted hover:text-foreground font-medium'"
- >
- <component
- :is="item.icon"
- class="w-4 h-4 text-muted-foreground shrink-0 transition-colors"
- :class="{ 'text-primary': activeTab === item.id }"
- />
- <span class="flex-1 truncate">{{ item.name }}</span>
- <span v-if="item.badge" class="text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-bold">
- {{ item.badge }}
- </span>
- </button>
- </div>
- </div>
- </aside>
-
  <!-- ═══════════════════ MAIN CONTENT CANVAS ═══════════════════ -->
  <main class="flex-1 overflow-y-auto bg-background">
- <div class="max-w-5xl mx-auto px-8 py-8 space-y-6">
 
- <!-- ══════════════ TAB: SETTINGS SEARCH & DIRECTORY (DEFAULT LANDING) ══════════════ -->
- <div v-if="activeTab === 'search'" class="py-12 max-w-2xl mx-auto space-y-6 animate-fade-in">
- <!-- Center Header -->
- <div class="text-center space-y-1.5 pb-2">
- <h1 class="text-2xl font-semibold text-foreground tracking-tight">Settings Directory</h1>
- <p class="text-xs text-muted-foreground">Quickly find and jump to any workspace configuration or tool.</p>
+ <!-- ══════════════ HUB: SETTINGS CATEGORY TABS & CARD GRID (LIVE SITE LAYOUT) ══════════════ -->
+ <div v-if="activeTab === 'hub'" class="animate-fade-in">
+ <!-- Page Header Banner -->
+ <div class="bg-card border-b border-border px-8 py-5">
+ <div class="max-w-6xl mx-auto">
+ <h1 class="text-xl font-bold text-foreground tracking-tight">Settings</h1>
+ <p class="text-xs text-muted-foreground mt-1">Manage your workspace, integrations, automation and account</p>
+ </div>
  </div>
 
- <!-- Centered Search Bar in Middle -->
- <div data-help-id="settings-search-input" class="relative w-full">
- <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
- <input
- v-model="settingsSearchQuery"
- type="text"
- placeholder="Search settings (e.g. WhatsApp, Quotas, SLAs, Webhooks, Billing)..."
- class="w-full pl-11 pr-10 py-3.5 bg-card border border-border rounded-2xl text-xs font-medium text-foreground placeholder:text-muted-foreground shadow-xs focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
- v-focus
- />
- <button
- v-if="settingsSearchQuery"
- @click="settingsSearchQuery = ''"
- class="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground rounded-full cursor-pointer"
- >
- <X class="w-4 h-4" />
- </button>
- </div>
-
- <!-- Live Search Results (When query is present) -->
- <div v-if="settingsSearchQuery.trim()" class="space-y-3 pt-2">
- <div class="flex items-center justify-between">
- <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
- Matching Results ({{ filteredSettingsItems.length }})
- </span>
- <button @click="settingsSearchQuery = ''" class="text-xs font-semibold text-primary hover:underline cursor-pointer">
- Clear search
- </button>
- </div>
-
- <div v-if="filteredSettingsItems.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <!-- Category Tabs + Cards -->
+ <div class="max-w-6xl mx-auto px-8 py-6 space-y-6">
+ <!-- Segmented Category Tab Bar -->
  <div
- v-for="res in filteredSettingsItems"
- :key="res.id"
- @click="switchTab(res.id)"
- class="p-4 bg-card border border-border hover:border-primary/50 hover:shadow-sm rounded-2xl transition-all cursor-pointer group flex items-start gap-3.5"
+ data-help-id="settings-sidebar"
+ role="tablist"
+ aria-label="Settings categories"
+ class="inline-flex flex-wrap items-center gap-1 p-1 bg-muted/80 border border-border/60 rounded-xl"
  >
- <div class="w-9 h-9 rounded-xl bg-muted/50 border border-border flex items-center justify-center text-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
- <component :is="res.icon" class="w-4 h-4" />
+ <button
+ v-for="group in settingsGroups"
+ :key="group.id"
+ role="tab"
+ :aria-selected="activeCategory === group.id"
+ @click="selectCategory(group.id)"
+ class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs transition-all cursor-pointer"
+ :class="activeCategory === group.id
+ ? 'bg-card text-primary font-semibold shadow-xs'
+ : 'text-muted-foreground hover:text-foreground font-medium'"
+ >
+ <component :is="group.icon" class="w-3.5 h-3.5 shrink-0" />
+ <span>{{ group.title }}</span>
+ <span
+ class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums leading-none"
+ :class="activeCategory === group.id
+ ? 'bg-primary/10 text-primary'
+ : 'bg-background/80 text-muted-foreground'"
+ >
+ {{ group.items.length }}
+ </span>
+ </button>
  </div>
- <div class="flex-1 min-w-0">
- <div class="flex items-center justify-between gap-2">
- <h3 class="text-xs font-semibold text-foreground group-hover:text-primary transition-colors truncate">
- {{ res.name }}
+
+ <!-- 3-Column Settings Card Grid -->
+ <div v-if="currentCategoryGroup" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+ <button
+ v-for="item in currentCategoryGroup.items"
+ :key="item.id"
+ type="button"
+ @click="switchTab(item.id)"
+ class="group relative bg-card border border-border hover:border-primary/60 hover:bg-primary/[0.02] hover:shadow-xs rounded-xl p-5 text-left transition-all duration-150 cursor-pointer flex flex-col"
+ >
+ <div class="flex items-start justify-between gap-2 w-full">
+ <div
+ class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-[1.03]"
+ :class="item.iconTone"
+ >
+ <component :is="item.icon" class="w-5 h-5" />
+ </div>
+ <ArrowRight class="w-4 h-4 text-primary opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 shrink-0 mt-1" />
+ </div>
+ <div class="mt-4 flex items-center gap-2">
+ <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+ {{ item.name }}
  </h3>
- <span class="text-[9px] font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded-full shrink-0">
- {{ res.categoryName }}
+ <span v-if="item.badge" class="text-[10px] font-semibold bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">
+ {{ item.badge }}
  </span>
  </div>
- <p class="text-[11px] text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
- {{ res.description }}
+ <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
+ {{ item.description }}
  </p>
- </div>
- </div>
- </div>
-
- <div v-else class="p-10 text-center bg-card border border-border rounded-2xl shadow-xs">
- <Search class="w-8 h-8 text-muted-foreground mx-auto mb-2" />
- <h4 class="text-xs font-semibold text-foreground">No settings found matching "{{ settingsSearchQuery }}"</h4>
- <p class="text-[11px] text-muted-foreground mt-1">Try keywords like 'agents', 'whatsapp', 'rules', 'sla', or 'billing'.</p>
- </div>
- </div>
-
- <!-- Recently Visited Below Search Bar (When query is empty) -->
- <div v-else class="space-y-3 pt-4">
- <h3 class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider text-center">Recently Visited</h3>
- <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
- <button
- v-for="item in [
- { id: 'inboxes', name: 'Inboxes', icon: Inbox, desc: 'Channels & WhatsApp' },
- { id: 'agents', name: 'Agents', icon: User, desc: 'Team & seat roles' },
- { id: 'ai-behaviour', name: 'AI Behaviour', icon: Bot, desc: 'Guardrails & prompts' },
- { id: 'account-settings', name: 'Account Settings', icon: Building, desc: 'General info' }
- ]"
- :key="item.id"
- @click="switchTab(item.id)"
- class="p-4 bg-card border border-border hover:border-primary/50 hover:shadow-xs rounded-2xl text-left cursor-pointer transition-all group"
- >
- <component :is="item.icon" class="w-4 h-4 text-primary mb-2.5" />
- <div class="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">{{ item.name }}</div>
- <div class="text-[10px] text-muted-foreground mt-0.5 truncate">{{ item.desc }}</div>
  </button>
  </div>
  </div>
+ </div>
+
+ <!-- ══════════════ SUB-PAGE CONTENT WRAPPER ══════════════ -->
+ <div
+ v-else
+ class="mx-auto px-8 py-6 space-y-6 transition-all"
+ :class="['inboxes', 'labels', 'custom-attributes', 'canned-responses'].includes(activeTab) ? 'max-w-6xl' : 'max-w-5xl'"
+ >
+ <!-- Back to Settings Breadcrumb (hidden when nested inside an Inbox detail/wizard) -->
+ <div
+ v-if="!(activeTab === 'inboxes' && route.query.inbox)"
+ class="flex items-center gap-2 text-xs"
+ >
+ <button
+ type="button"
+ @click="backToHub"
+ class="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+ >
+ <ArrowLeft class="w-3.5 h-3.5" />
+ <span>Settings</span>
+ </button>
+ <span class="text-muted-foreground/40">/</span>
+ <span class="text-muted-foreground">{{ activeItemMeta?.categoryName || 'Workspace' }}</span>
+ <span class="text-muted-foreground/40">/</span>
+ <span class="font-semibold text-foreground">{{ activeItemMeta?.name || activeTab }}</span>
  </div>
 
  <!-- ══════════════ TAB: AI ASSISTANTS ══════════════ -->
@@ -291,184 +249,13 @@
  </div>
 
  <!-- ══════════════ TAB: INBOXES ══════════════ -->
- <div v-if="activeTab === 'inboxes'" class="space-y-6 animate-fade-in">
- <div class="border-b border-border pb-5">
- <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
- <div>
- <h1 class="text-xl font-semibold text-foreground tracking-tight">Inbox Integrations</h1>
- <p class="text-xs text-muted-foreground mt-1">Connect business channels to your unified inbox for AI-powered routing.</p>
- </div>
- <button
- v-if="activeInboxSubTab === 'channels'"
- @click="openAddChannelWizard"
- class="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs rounded-xl cursor-pointer shadow-xs transition-colors"
- >
- <Plus class="w-3.5 h-3.5" /> Add Channel
- </button>
- </div>
+ <div v-if="activeTab === 'inboxes'" class="animate-fade-in">
+ <InboxesTab @toast="addToast" />
  </div>
 
- <!-- Sub Tabs Navigation -->
- <div class="flex border-b border-border pb-px">
- <button
- @click="activeInboxSubTab = 'channels'"
- class="px-4 py-2 text-xs font-semibold border-b-2 cursor-pointer transition-colors"
- :class="activeInboxSubTab === 'channels' ? 'border-primary text-primary font-bold' : 'border-transparent text-muted-foreground hover:text-foreground'"
- >
- Connected Channels
- </button>
- <button
- @click="activeInboxSubTab = 'rules'"
- class="px-4 py-2 text-xs font-semibold border-b-2 cursor-pointer transition-colors"
- :class="activeInboxSubTab === 'rules' ? 'border-primary text-primary font-bold' : 'border-transparent text-muted-foreground hover:text-foreground'"
- >
- Inbox Routing Rules
- </button>
- </div>
-
- <!-- Sub Tab 1: Connected Channels -->
- <div v-if="activeInboxSubTab === 'channels'" class="space-y-6 animate-fade-in">
- <!-- Connected Inboxes Table -->
- <div class="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
- <div class="p-4 border-b border-border flex items-center justify-between bg-muted/50">
- <h3 class="font-bold text-foreground text-xs uppercase tracking-wider">Connected Channels</h3>
- <span class="text-xs bg-muted text-muted-foreground font-bold px-2 py-0.5 rounded-full">{{ connectedInboxes.filter(i => i.active).length }} Active</span>
- </div>
- <div class="divide-y divide-border">
- <div v-for="inbox in connectedInboxes" :key="inbox.id" class="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors group">
- <div class="flex items-center gap-3">
- <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" :class="inbox.colorBg">
- <component :is="inbox.icon" class="w-5 h-5" :class="inbox.colorText" />
- </div>
- <div>
- <div class="font-bold text-xs text-foreground flex items-center gap-2">
- {{ inbox.name }}
- <span v-if="inbox.isDefault" class="text-[9px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded font-bold">Default</span>
- </div>
- <div class="text-[10px] text-muted-foreground mt-0.5">{{ inbox.details }} • {{ inbox.type }} • Routed to: <span class="text-muted-foreground font-semibold">{{ inbox.assignedTeam }}</span></div>
- </div>
- </div>
- <div class="flex items-center gap-2">
- <button @click="testInboxConnection(inbox)" class="opacity-0 group-hover:opacity-100 px-2 py-1 bg-info/10 hover:bg-info/20 text-info font-bold text-[10px] rounded cursor-pointer border border-info/20 transition-all">Test</button>
- <button @click="editInbox(inbox)" class="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-primary rounded cursor-pointer transition-all"><Pencil class="w-3.5 h-3.5" /></button>
- <button
- @click="inbox.active = !inbox.active"
- class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200"
- :class="inbox.active ? 'bg-primary' : 'bg-muted'"
- >
- <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-card shadow ring-0 transition duration-200" :class="inbox.active ? 'translate-x-4' : 'translate-x-0'"></span>
- </button>
- <button @click="removeInbox(inbox.id)" class="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-destructive rounded cursor-pointer transition-all"><Trash2 class="w-3.5 h-3.5" /></button>
- </div>
- </div>
- </div>
- </div>
- </div>
-
- <!-- Sub Tab 2: Routing Rules Panel -->
- <div v-if="activeInboxSubTab === 'rules'" class="bg-card border border-border rounded-2xl shadow-sm overflow-hidden animate-fade-in">
- <div class="p-4 border-b border-border flex items-center justify-between">
- <h3 class="font-bold text-foreground text-xs uppercase tracking-wider">Inbox Routing Rules</h3>
- <button @click="addToast('Routing Rule Added', 'New routing condition applied across inbox channels.', 'success')" class="text-[10px] text-primary font-bold hover:underline cursor-pointer">+ Add Rule</button>
- </div>
- <div class="divide-y divide-border">
- <div v-for="rule in routingRules" :key="rule.id" class="p-4 flex items-center justify-between hover:bg-muted/50">
- <div class="flex items-center gap-2 text-xs">
- <span class="font-mono bg-muted text-muted-foreground px-2 py-0.5 rounded text-[10px]">IF {{ rule.condition }}</span>
- <span class="text-muted-foreground">→</span>
- <span class="bg-primary/10 text-primary font-bold px-2 py-0.5 rounded text-[10px]">{{ rule.action }}</span>
- </div>
- <div class="flex items-center gap-2">
- <button @click="rule.active = !rule.active" class="relative inline-flex h-4 w-8 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors" :class="rule.active ? 'bg-primary' : 'bg-muted'">
- <span class="inline-block h-3 w-3 transform rounded-full bg-card shadow transition duration-200" :class="rule.active ? 'translate-x-4' : 'translate-x-0'"></span>
- </button>
- <button @click="routingRules = routingRules.filter(r => r.id !== rule.id)" class="text-muted-foreground hover:text-destructive cursor-pointer"><Trash2 class="w-3.5 h-3.5" /></button>
- </div>
- </div>
- </div>
- </div>
- </div>
-
- <!-- ══════════════ TAB: CUSTOM TAGS & LABELS ══════════════ -->
- <div v-if="activeTab === 'labels'" class="space-y-6 animate-fade-in">
- <div class="border-b border-border pb-5">
- <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
- <div>
- <h1 class="text-xl font-semibold text-foreground tracking-tight">Custom Tags & Labels</h1>
- <p class="text-xs text-muted-foreground mt-1">Color-coded tags for deal profiling, lead sorting, and macro triggers.</p>
- </div>
- <div class="flex items-center gap-2">
- <button @click="addToast('Tags Exported', 'Label library exported as tags.json.', 'success')" class="px-3.5 py-2 border border-border hover:bg-muted text-foreground font-medium text-xs rounded-xl cursor-pointer transition-colors">Export</button>
- <button @click="showCreateTagModal = true" class="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs rounded-xl cursor-pointer shadow-xs transition-colors">
- <Plus class="w-3.5 h-3.5" /> New Tag
- </button>
- </div>
- </div>
- </div>
-
- <!-- Search Bar -->
- <div class="relative">
- <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
- <input v-model="tagSearch" type="text" placeholder="Search labels..." class="w-full pl-9 pr-4 py-2.5 bg-card border border-border rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-primary" />
- </div>
-
- <!-- Tags by Group -->
- <div v-for="group in tagGroups" :key="group.name" class="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
- <div class="p-4 border-b border-border flex items-center justify-between bg-muted/50">
- <h3 class="font-bold text-foreground text-xs uppercase tracking-wider">{{ group.name }}</h3>
- <span class="text-[10px] text-muted-foreground font-semibold">{{ filteredLabelsByGroup(group.name).length }} tags</span>
- </div>
- <div class="p-4">
- <div v-if="filteredLabelsByGroup(group.name).length === 0" class="text-[11px] text-muted-foreground italic mb-2">No tags in this group.</div>
- 
- <div class="flex flex-wrap items-center gap-2.5">
- <div
- v-for="label in filteredLabelsByGroup(group.name)"
- :key="label.name"
- class="inline-flex items-center gap-1.5 pl-3 pr-3 py-1 rounded-full text-xs font-semibold shadow-sm border border-border group relative select-none hover:pr-10 transition-all duration-200"
- :style="{ backgroundColor: label.colorBg, color: label.colorText }"
- >
- <span class="w-1.5 h-1.5 rounded-full shrink-0" :style="{ backgroundColor: label.colorText }"></span>
- <span class="truncate">{{ label.name }}</span>
- <span class="text-[9px] opacity-60 shrink-0">{{ label.usageCount }} uses</span>
- 
- <!-- Hover Actions Overlay -->
- <div class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-card/95 rounded-full px-1 py-0.5 border border-border shadow-xs">
- <button @click.stop="editLabel(label)" class="text-muted-foreground hover:text-primary cursor-pointer hover:scale-110 active:scale-95 transition-transform" title="Edit Tag">
- <Pencil class="w-2.5 h-2.5" />
- </button>
- <button @click.stop="removeLabel(label.name)" class="text-muted-foreground hover:text-destructive cursor-pointer hover:scale-110 active:scale-95 transition-transform font-bold text-[9px] px-0.5" title="Delete Tag">✕</button>
- </div>
- </div>
-
- <!-- Inline Add Tag Input / Trigger -->
- <div class="inline-block">
- <button
- v-if="inlineAddGroup !== group.name"
- @click="startInlineAdd(group.name)"
- class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border border-dashed border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition-colors shadow-sm"
- >
- <Plus class="w-3.5 h-3.5" />
- Add Tag
- </button>
- <div v-else class="flex items-center gap-1.5">
- <input
- type="text"
- v-model="inlineTagName"
- placeholder="Tag name..."
- class="text-xs px-3 py-1 border border-primary rounded-full focus:outline-none focus:ring-1 focus:ring-primary w-32 bg-card"
- @keydown.enter="submitInlineTag(group.name)"
- @keydown.escape="inlineAddGroup = null"
- v-focus
- />
- <button @click="submitInlineTag(group.name)" class="text-xs text-primary font-bold hover:underline cursor-pointer">Add</button>
- <button @click="inlineAddGroup = null" class="text-xs text-muted-foreground hover:text-muted-foreground cursor-pointer">✕</button>
- </div>
- </div>
-
- </div>
- </div>
- </div>
+ <!-- ══════════════ TAB: LABELS ══════════════ -->
+ <div v-if="activeTab === 'labels'" class="animate-fade-in">
+ <LabelsTab @toast="addToast" />
  </div>
 
  <!-- ══════════════ TAB: AUTOMATION ══════════════ -->
@@ -733,160 +520,14 @@
  </div>
  </div>
 
- <!-- ══════════════ TAB: CANNED RESPONSES (MACROS) ══════════════ -->
- <div v-if="activeTab === 'canned-responses'" class="space-y-6 animate-fade-in">
- <div class="border-b border-border pb-5">
- <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
- <div>
- <h1 class="text-xl font-semibold text-foreground tracking-tight">Canned Responses & Macros</h1>
- <p class="text-xs text-muted-foreground mt-1">Pre-saved message templates with dynamic shortcut triggers (e.g. /pricing, /welcome).</p>
- </div>
- <button
- @click="showAddCannedModal = true"
- class="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs rounded-xl shadow-xs cursor-pointer transition-colors"
- >
- <Plus class="w-3.5 h-3.5" /> New Canned Response
- </button>
- </div>
- </div>
-
- <!-- Filters -->
- <div class="flex items-center justify-between gap-4 bg-card p-3 border border-border rounded-xl shadow-xs">
- <div class="flex items-center gap-1 bg-muted p-1 rounded-lg">
- <button
- v-for="cat in ['All', 'Sales', 'General', 'Finance']"
- :key="cat"
- @click="cannedCategory = cat"
- class="px-3 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer"
- :class="cannedCategory === cat ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'"
- >
- {{ cat }}
- </button>
- </div>
- <div class="relative w-64">
- <Search class="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
- <input
- v-model="cannedSearch"
- type="text"
- placeholder="Filter snippets or shortcuts..."
- class="w-full pl-8 pr-3 py-1.5 text-xs bg-muted/50 border border-border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
- />
- </div>
- </div>
-
- <!-- Cards List -->
- <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
- <div
- v-for="snippet in filteredCannedResponses"
- :key="snippet.id"
- class="bg-card border border-border rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-border transition-colors"
- >
- <div class="space-y-2">
- <div class="flex items-center justify-between">
- <div class="flex items-center gap-2">
- <span class="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
- {{ snippet.shortcut }}
- </span>
- <span class="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full font-medium">
- {{ snippet.category }}
- </span>
- </div>
- <span class="text-[10px] text-muted-foreground font-medium">{{ snippet.uses }} times used</span>
- </div>
- <h3 class="text-xs font-bold text-foreground">{{ snippet.title }}</h3>
- <p class="text-xs text-muted-foreground leading-relaxed font-sans bg-muted/50 p-3 rounded-xl border border-border">
- {{ snippet.content }}
- </p>
- </div>
-
- <div class="flex items-center justify-end gap-2 pt-3 border-t border-border mt-4">
- <button
- @click="addToast('Snippet Copied', `Shortcut ${snippet.shortcut} ready to paste.`, 'success')"
- class="p-1 text-muted-foreground hover:text-primary rounded cursor-pointer"
- title="Copy Content"
- >
- <Copy class="w-3.5 h-3.5" />
- </button>
- <button
- @click="cannedResponses = cannedResponses.filter(c => c.id !== snippet.id); addToast('Snippet Deleted', 'Macro removed.', 'warning')"
- class="p-1 text-muted-foreground hover:text-destructive rounded cursor-pointer"
- title="Delete"
- >
- <Trash2 class="w-3.5 h-3.5" />
- </button>
- </div>
- </div>
- </div>
+ <!-- ══════════════ TAB: CANNED RESPONSES ══════════════ -->
+ <div v-if="activeTab === 'canned-responses'" class="animate-fade-in">
+ <CannedResponsesTab @toast="addToast" />
  </div>
 
  <!-- ══════════════ TAB: CUSTOM ATTRIBUTES ══════════════ -->
- <div v-if="activeTab === 'custom-attributes'" class="space-y-6 animate-fade-in">
- <div class="border-b border-border pb-5">
- <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
- <div>
- <h1 class="text-xl font-semibold text-foreground tracking-tight">Custom Attributes</h1>
- <p class="text-xs text-muted-foreground mt-1">Extend standard CRM records with custom data fields for Contacts, Companies, and Deals.</p>
- </div>
- <button
- @click="addToast('Attribute Builder', 'Custom field definition ready.', 'success')"
- class="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs rounded-xl shadow-xs cursor-pointer transition-colors"
- >
- <Plus class="w-3.5 h-3.5" /> Add Attribute
- </button>
- </div>
- </div>
-
- <div class="flex items-center gap-1 bg-card p-2 border border-border rounded-xl shadow-xs w-fit">
- <button
- v-for="ent in ['All', 'Contact', 'Company', 'Deal']"
- :key="ent"
- @click="attributeEntityFilter = ent"
- class="px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
- :class="attributeEntityFilter === ent ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'"
- >
- {{ ent }}s
- </button>
- </div>
-
- <!-- Table -->
- <div class="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
- <table class="w-full text-left border-collapse text-xs">
- <thead>
- <tr class="border-b border-border bg-muted/50 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
- <th class="p-4">Attribute Name</th>
- <th class="p-4">Field Key</th>
- <th class="p-4">Target Entity</th>
- <th class="p-4">Data Type</th>
- <th class="p-4 text-center">Required</th>
- <th class="p-4 text-right">Actions</th>
- </tr>
- </thead>
- <tbody class="divide-y divide-border font-medium">
- <tr v-for="attr in filteredCustomAttributes" :key="attr.id" class="hover:bg-muted/50">
- <td class="p-4 font-bold text-foreground">{{ attr.name }}</td>
- <td class="p-4 font-mono text-[11px] text-muted-foreground">{{ attr.key }}</td>
- <td class="p-4">
- <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-muted text-foreground">
- {{ attr.entity }}
- </span>
- </td>
- <td class="p-4">
- <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold border border-border text-muted-foreground">
- {{ attr.type }}
- </span>
- </td>
- <td class="p-4 text-center">
- <span v-if="attr.required" class="text-[10px] text-destructive bg-destructive/10 px-2 py-0.5 rounded font-bold">Yes</span>
- <span v-else class="text-[10px] text-muted-foreground">Optional</span>
- </td>
- <td class="p-4 text-right">
- <button class="p-1 text-muted-foreground hover:text-primary rounded cursor-pointer mr-1"><Pencil class="w-3.5 h-3.5" /></button>
- <button @click="customAttributesList = customAttributesList.filter(a => a.id !== attr.id); addToast('Attribute Removed', `${attr.name} deleted.`, 'warning')" class="p-1 text-muted-foreground hover:text-destructive rounded cursor-pointer"><Trash2 class="w-3.5 h-3.5" /></button>
- </td>
- </tr>
- </tbody>
- </table>
- </div>
+ <div v-if="activeTab === 'custom-attributes'" class="animate-fade-in">
+ <CustomAttributesTab @toast="addToast" />
  </div>
 
  <!-- ══════════════ TAB: SLA POLICIES ══════════════ -->
@@ -1531,7 +1172,88 @@
  </div>
  </div>
 
- </div><!-- /max-w-5xl -->
+ <!-- ══════════════ TAB: AGENT KPI ══════════════ -->
+ <div v-if="activeTab === 'agent-kpi'" class="space-y-6 animate-fade-in">
+ <div class="border-b border-border pb-5">
+ <h1 class="text-xl font-semibold text-foreground tracking-tight">Agent KPI</h1>
+ <p class="text-xs text-muted-foreground mt-1">Set how fast agents act on chats they own, and configure follow-up alerts.</p>
+ </div>
+
+ <div class="bg-card border border-border rounded-2xl p-6 shadow-xs space-y-5">
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+ <div class="space-y-1.5">
+ <label class="block text-xs font-semibold text-foreground">First Action Target (minutes)</label>
+ <input
+ v-model.number="agentKpiSettings.firstActionMinutes"
+ type="number"
+ min="1"
+ class="w-full px-3.5 py-2.5 bg-card border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+ />
+ <p class="text-[11px] text-muted-foreground">Maximum time for an assigned agent to send the first reply.</p>
+ </div>
+ <div class="space-y-1.5">
+ <label class="block text-xs font-semibold text-foreground">Follow-Up Response Target (minutes)</label>
+ <input
+ v-model.number="agentKpiSettings.followUpMinutes"
+ type="number"
+ min="1"
+ class="w-full px-3.5 py-2.5 bg-card border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+ />
+ <p class="text-[11px] text-muted-foreground">Target window to reply after a customer responds in an active chat.</p>
+ </div>
+ <div class="space-y-1.5">
+ <label class="block text-xs font-semibold text-foreground">Idle Chat Escalation (minutes)</label>
+ <input
+ v-model.number="agentKpiSettings.idleEscalationMinutes"
+ type="number"
+ min="5"
+ class="w-full px-3.5 py-2.5 bg-card border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+ />
+ <p class="text-[11px] text-muted-foreground">Notify team leads when an owned conversation sits unanswered past this limit.</p>
+ </div>
+ <div class="space-y-1.5">
+ <label class="block text-xs font-semibold text-foreground">Daily Resolution Target (chats/day)</label>
+ <input
+ v-model.number="agentKpiSettings.dailyResolutionGoal"
+ type="number"
+ min="1"
+ class="w-full px-3.5 py-2.5 bg-card border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+ />
+ <p class="text-[11px] text-muted-foreground">Benchmark number of resolved conversations per agent each business day.</p>
+ </div>
+ </div>
+
+ <div class="flex items-center justify-between pt-4 border-t border-border">
+ <div>
+ <div class="text-xs font-semibold text-foreground">Apply only during Business Hours</div>
+ <p class="text-[11px] text-muted-foreground mt-0.5">Pause KPI timers outside your workspace's configured operating schedule.</p>
+ </div>
+ <button
+ type="button"
+ @click="agentKpiSettings.businessHoursOnly = !agentKpiSettings.businessHoursOnly"
+ class="w-11 h-6 rounded-full p-1 transition-colors cursor-pointer shrink-0"
+ :class="agentKpiSettings.businessHoursOnly ? 'bg-primary' : 'bg-muted'"
+ >
+ <div
+ class="w-4 h-4 rounded-full bg-card transition-transform shadow-xs"
+ :class="agentKpiSettings.businessHoursOnly ? 'translate-x-5' : 'translate-x-0'"
+ ></div>
+ </button>
+ </div>
+
+ <div class="pt-2 flex justify-end">
+ <button
+ type="button"
+ @click="addToast('Agent KPI Saved', 'Response targets and escalation thresholds updated.', 'success')"
+ class="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
+ >
+ Save KPI Targets
+ </button>
+ </div>
+ </div>
+ </div>
+
+ </div><!-- /sub-page wrapper -->
  </main>
  </div>
 
@@ -1566,324 +1288,6 @@
  </div>
  </div>
 
-
- <!-- ══════ MODAL: Add Channel Guided Stepper Wizard (BASED ON DESIGN) ══════ -->
- <div v-if="showAddInboxModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in">
- <div class="bg-card rounded-2xl w-full max-w-4xl shadow-2xl border border-border flex overflow-hidden min-h-[520px]">
- 
- <!-- Wizard Left Sidebar (Guided Flow steps list) -->
- <div class="w-64 bg-muted/50 border-r border-border p-6 flex flex-col justify-between shrink-0 select-none">
- <div class="space-y-6 relative">
- <div class="absolute left-[15px] top-[10px] bottom-[10px] w-0.5 bg-muted z-0"></div>
-
- <div v-for="step in wizardSteps" :key="step.number" class="flex items-start gap-4 relative z-10">
- <div
- class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-colors shrink-0"
- :class="addChannelStep === step.number
- ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20'
- : addChannelStep > step.number
- ? 'bg-primary/20 text-primary'
- : 'bg-card border border-border text-muted-foreground'"
- >
- <Check v-if="addChannelStep > step.number" class="w-4 h-4" />
- <span v-else>{{ step.number }}</span>
- </div>
- <div class="min-w-0">
- <div class="text-xs font-bold transition-colors" :class="addChannelStep === step.number ? 'text-primary' : 'text-muted-foreground'">{{ step.title }}</div>
- <div class="text-[9px] text-muted-foreground mt-0.5 leading-relaxed">{{ step.desc }}</div>
- </div>
- </div>
- </div>
- 
- <div class="text-[9px] text-muted-foreground">RakanSales Integration Agent</div>
- </div>
-
- <!-- Wizard Right Content Pane -->
- <div class="flex-1 p-6 flex flex-col justify-between min-h-[480px]">
- 
- <!-- STEP 1: CHOOSE PROVIDER -->
- <div v-if="addChannelStep === 1" class="space-y-4">
- <div class="border-b border-border pb-3">
- <h3 class="font-bold text-base text-foreground">Choose Channel</h3>
- <p class="text-xs text-muted-foreground mt-0.5">Select the channel provider you want to integrate with Rakansales.</p>
- </div>
- 
- <div class="grid grid-cols-3 gap-3 overflow-y-auto max-h-[340px] pr-1">
- <div
- v-for="provider in channelProviders"
- :key="provider.name"
- @click="selectChannelProvider(provider)"
- class="border-2 rounded-xl p-4 flex flex-col items-start text-left cursor-pointer transition-all hover:border-primary/45 hover:shadow-sm"
- :class="selectedChannelProvider === provider.name
- ? 'border-primary bg-primary/5 shadow-inner'
- : 'border-border bg-card'"
- >
- <div class="w-9 h-9 flex items-center justify-center mb-3 shrink-0 bg-transparent">
- <template v-if="provider.name === 'Website'">
- <svg class="w-7 h-7 text-info" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
- <circle cx="12" cy="12" r="10"></circle>
- <line x1="2" y1="12" x2="22" y2="12"></line>
- <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
- </svg>
- </template>
- <template v-else-if="provider.name === 'SMS'">
- <svg class="w-7 h-7 text-tag-3-foreground" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
- <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
- <polyline points="22,6 12,13 2,6"></polyline>
- </svg>
- </template>
- <template v-else-if="provider.name === 'API'">
- <svg class="w-7 h-7 text-tag-1-foreground" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
- <polyline points="16 18 22 12 16 6"></polyline>
- <polyline points="8 6 2 12 8 18"></polyline>
- </svg>
- </template>
- <template v-else>
- <img :src="provider.logoUrl" class="w-7 h-7 object-contain" :alt="provider.name" />
- </template>
- </div>
- <div class="font-bold text-xs text-foreground">{{ provider.name }}</div>
- <div class="text-[10px] text-muted-foreground mt-1 leading-snug">{{ provider.desc }}</div>
- </div>
- </div>
- </div>
-
- <!-- STEP 2: CREATE INBOX -->
- <div v-if="addChannelStep === 2" class="space-y-4">
- <template v-if="selectedChannelProvider === 'WhatsApp'">
- <!-- Sub-step 2.1: Select your API provider -->
- <div v-if="whatsappStep === 1" class="space-y-4">
- <div class="border-b border-border pb-3">
- <h3 class="font-bold text-base text-foreground">Select your API provider</h3>
- <p class="text-xs text-muted-foreground mt-0.5">Choose your WhatsApp provider. You can connect directly through Meta which requires no setup, or connect through Twilio using your account credentials.</p>
- </div>
- <div class="grid grid-cols-2 gap-4">
- <!-- Connect Through QR Code -->
- <div
- @click="whatsappStep = 2"
- class="border-2 border-border hover:border-primary/45 rounded-xl p-5 flex flex-col items-start text-left cursor-pointer transition-all bg-card hover:shadow-sm"
- >
- <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-4 shrink-0 text-foreground">
- <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
- <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984a9.96 9.96 0 0 0 1.333 4.982L2 22l5.233-1.372a9.954 9.954 0 0 0 4.777 1.22h.005c5.505 0 9.989-4.478 9.99-9.985A9.998 9.998 0 0 0 12.012 2zm5.728 14.103c-.25.706-1.442 1.3-1.977 1.385-.49.078-1.13.147-3.268-.737-2.734-1.132-4.5-3.905-4.636-4.087-.137-.182-1.11-1.478-1.11-2.817 0-1.338.702-1.995.952-2.26.25-.263.543-.329.724-.329.18 0 .362.002.52.009.164.007.385-.026.594.494.21.52.723 1.76.786 1.892.062.13.104.282.018.451-.085.17-.129.277-.257.43-.129.15-.271.337-.387.452-.13.129-.267.27-.116.53.151.26.67 1.103 1.432 1.78.98.874 1.8-1.144 2.056-1.01.256.133 1.62.763 1.9.903.28.14.467.21.536.328.07.12.07.69-.18 1.396z"/>
- </svg>
- </div>
- <div class="font-bold text-sm text-foreground">Connect Through QR Code</div>
- <div class="text-xs text-muted-foreground mt-1 leading-relaxed">Scan QR code to connect your WhatsApp instantly</div>
- </div>
- <!-- Connect Through Meta -->
- <div
- @click="addToast('Meta Integration', 'Meta Cloud API login screen simulation.')"
- class="border-2 border-border hover:border-primary/45 rounded-xl p-5 flex flex-col items-start text-left cursor-pointer transition-all bg-card hover:shadow-sm"
- >
- <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-4 shrink-0 text-foreground">
- <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
- <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984a9.96 9.96 0 0 0 1.333 4.982L2 22l5.233-1.372a9.954 9.954 0 0 0 4.777 1.22h.005c5.505 0 9.989-4.478 9.99-9.985A9.998 9.998 0 0 0 12.012 2zm5.728 14.103c-.25.706-1.442 1.3-1.977 1.385-.49.078-1.13.147-3.268-.737-2.734-1.132-4.5-3.905-4.636-4.087-.137-.182-1.11-1.478-1.11-2.817 0-1.338.702-1.995.952-2.26.25-.263.543-.329.724-.329.18 0 .362.002.52.009.164.007.385-.026.594.494.21.52.723 1.76.786 1.892.062.13.104.282.018.451-.085.17-.129.277-.257.43-.129.15-.271.337-.387.452-.13.129-.267.27-.116.53.151.26.67 1.103 1.432 1.78.98.874 1.8-1.144 2.056-1.01.256.133 1.62.763 1.9.903.28.14.467.21.536.328.07.12.07.69-.18 1.396z"/>
- </svg>
- </div>
- <div class="font-bold text-sm text-foreground">Connect Through Meta</div>
- <div class="text-xs text-muted-foreground mt-1 leading-relaxed">Quick setup through Meta Login</div>
- </div>
- </div>
- </div>
-
- <!-- Sub-step 2.2: WhatsApp Integration details form -->
- <div v-else-if="whatsappStep === 2" class="space-y-4 animate-fade-in">
- <div class="p-4 border border-border bg-muted/40 rounded-xl space-y-2.5 text-xs text-muted-foreground">
- <div class="font-bold text-sm text-foreground">WhatsApp Integration</div>
- <p class="text-xs text-muted-foreground">Connect your WhatsApp account to start receiving and sending messages.</p>
- <ul class="list-disc pl-4 space-y-1 text-muted-foreground">
- <li>Enter a name for your WhatsApp inbox</li>
- <li>Click "Generate QR Code" to create a new session</li>
- <li>Scan the QR code with your WhatsApp mobile app</li>
- <li>You'll be automatically redirected once connected</li>
- </ul>
- </div>
-
- <div class="space-y-3.5 max-w-md">
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Inbox Name</label>
- <input type="text" v-model="newInboxName" placeholder="Please enter an inbox name" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
- </div>
- <button
- type="button"
- @click="startSimulatedQR"
- :disabled="!newInboxName"
- class="px-4 py-2 bg-success hover:bg-success text-primary-foreground font-bold text-xs rounded-lg cursor-pointer shadow disabled:opacity-50"
- >
- Generate QR Code
- </button>
- </div>
- </div>
-
- <!-- Sub-step 2.3: Scan QR Code screen -->
- <div v-else-if="whatsappStep === 3 || whatsappStep === 4" class="flex flex-col items-center justify-center p-4 border border-border rounded-2xl bg-card shadow-xs max-w-md mx-auto space-y-4 text-center animate-fade-in">
- <div class="font-bold text-sm text-foreground">Scan QR Code with WhatsApp</div>
- 
- <div class="relative p-4 border border-border rounded-xl bg-card shadow-inner flex flex-col items-center justify-center">
- <!-- Simulated QR Code placeholder -->
- <div class="w-44 h-44 flex items-center justify-center bg-muted/50 rounded-lg relative overflow-hidden">
- <img src="/rakansales_qr_code.png" class="w-40 h-40 object-contain" alt="WhatsApp QR Code" />
- <div v-if="whatsappStep === 4" class="absolute inset-0 bg-card/95 flex flex-col items-center justify-center text-success animate-fade-in">
- <div class="w-12 h-12 rounded-full bg-success/15 flex items-center justify-center mb-2 shadow-inner">
- <CheckCircle2 class="w-7 h-7" />
- </div>
- <div class="text-xs font-bold">Successfully Connected!</div>
- </div>
- </div>
-
- <div v-if="whatsappStep !== 4" class="text-xs text-muted-foreground mt-3 font-semibold">
- <span class="font-sans font-semibold text-foreground tabular-nums">{{ qrTimerFormatted }}</span> remaining
- </div>
-
- <!-- Status Dot Indicator -->
- <div class="flex items-center gap-1.5 mt-2">
- <span class="w-2.5 h-2.5 rounded-full" :class="whatsappStep === 4 ? 'bg-success animate-pulse' : 'bg-warning animate-pulse'"></span>
- <span class="text-[10px] font-bold text-muted-foreground">
- {{ whatsappStep === 4 ? 'Device linked successfully!' : 'Waiting for connection...' }}
- </span>
- </div>
- </div>
-
- <div class="text-left text-xs space-y-1.5 text-muted-foreground w-full px-2 border-t border-border pt-3">
- <div class="font-bold text-foreground text-[11px]">How to scan:</div>
- <ol class="list-decimal pl-4 space-y-1 text-muted-foreground text-[10px]">
- <li>Open WhatsApp on your phone</li>
- <li>Go to Settings → Linked Devices</li>
- <li>Tap "Link a Device"</li>
- <li>Point your phone at this QR code</li>
- </ol>
- </div>
- </div>
- </template>
-
- <template v-else>
- <!-- Normal Creation Form for non-WhatsApp channels -->
- <div class="space-y-3.5 max-w-md animate-fade-in">
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Inbox Name</label>
- <input type="text" v-model="newInboxName" placeholder="e.g. Sales WhatsApp" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
- </div>
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">
- {{ selectedChannelProvider === 'Email' ? 'Email Address' : selectedChannelProvider === 'SMS' ? 'Phone Number' : 'Domain / Widget URL' }}
- </label>
- <input type="text" v-model="newInboxDetails" :placeholder="selectedChannelProvider === 'Email' ? 'info@company.com' : selectedChannelProvider === 'SMS' ? '+60 12-345 6789' : 'mysite.com'" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
- </div>
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Routing Team</label>
- <select v-model="newInboxAssigned" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary">
- <option>Sales Team</option>
- <option>Support Team</option>
- <option>Enterprise Team</option>
- </select>
- </div>
- </div>
- </template>
- </div>
-
- <!-- STEP 3: ADD AGENTS -->
- <div v-if="addChannelStep === 3" class="space-y-4">
- <div class="border-b border-border pb-3">
- <h3 class="font-bold text-base text-foreground">Add Agents</h3>
- <p class="text-xs text-muted-foreground mt-0.5">Choose agents who will have access to handle messages in this inbox.</p>
- </div>
-
- <div class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
- <div
- v-for="user in workspaceUsers"
- :key="user.id"
- class="flex items-center justify-between p-2.5 border border-border rounded-xl bg-muted/40 hover:bg-muted transition-colors"
- >
- <div class="flex items-center gap-3">
- <div class="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-border">
- <img v-if="user.avatar" :src="user.avatar" :alt="user.name" class="w-full h-full object-cover" />
- <div v-else class="w-full h-full flex items-center justify-center font-bold text-xs text-primary-foreground" :class="user.avatarBg">
- {{ user.name.charAt(0) }}
- </div>
- </div>
- <div>
- <div class="font-bold text-xs text-foreground">{{ user.name }}</div>
- <div class="text-[9px] text-muted-foreground">{{ user.role }}</div>
- </div>
- </div>
- <input
- type="checkbox"
- :id="`agent-select-${user.id}`"
- :value="user.id"
- v-model="inboxSelectedAgents"
- class="w-4 h-4 text-primary border-border rounded focus:ring-primary cursor-pointer"
- />
- </div>
- </div>
- </div>
-
- <!-- STEP 4: VOILÀ! SUCCESS -->
- <div v-if="addChannelStep === 4" class="flex flex-col items-center justify-center text-center py-6 space-y-4">
- <div class="w-14 h-14 rounded-full bg-success/15 flex items-center justify-center text-success shadow-lg shadow-sm">
- <CheckCircle2 class="w-8 h-8 animate-pulse" />
- </div>
- <div class="space-y-1 max-w-sm">
- <h3 class="font-bold text-lg text-foreground">Voilà! You are all set!</h3>
- <p class="text-xs text-muted-foreground leading-relaxed">
- Your new <strong>{{ selectedChannelProvider }}</strong> inbox channel ({{ newInboxName }}) has been successfully integrated and authenticated.
- </p>
- </div>
- 
- <div class="border border-border rounded-xl p-4 bg-muted/50 text-left text-[11px] space-y-1.5 w-full max-w-xs shadow-inner">
- <div><span class="text-muted-foreground font-bold uppercase tracking-wider text-[8px]">Channel:</span> {{ newInboxName }}</div>
- <div><span class="text-muted-foreground font-bold uppercase tracking-wider text-[8px]">Address:</span> {{ newInboxDetails }}</div>
- <div><span class="text-muted-foreground font-bold uppercase tracking-wider text-[8px]">Routing:</span> {{ newInboxAssigned }}</div>
- <div><span class="text-muted-foreground font-bold uppercase tracking-wider text-[8px]">Assigned Agents:</span> {{ inboxSelectedAgents.length }} Members</div>
- </div>
- </div>
-
- <!-- Footer Buttons -->
- <footer class="pt-4 border-t border-border flex justify-between items-center bg-card">
- <button
- v-if="addChannelStep > 1 && addChannelStep < 4"
- @click="wizardBack"
- class="px-4 py-2 border border-border text-muted-foreground hover:bg-muted font-bold text-xs rounded-lg cursor-pointer flex items-center gap-1.5"
- >
- <ArrowLeft class="w-3.5 h-3.5" /> Back
- </button>
- <div v-else></div>
-
- <div class="flex gap-2">
- <button @click="closeAddChannelWizard" class="px-4 py-2 border border-border text-muted-foreground hover:bg-muted font-bold text-xs rounded-lg cursor-pointer">
- Cancel
- </button>
- <button
- v-if="addChannelStep < 3"
- @click="wizardNext"
- :disabled="
- (addChannelStep === 1 && !selectedChannelProvider) ||
- (addChannelStep === 2 && selectedChannelProvider === 'WhatsApp' && whatsappStep !== 4)
- "
- class="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg cursor-pointer disabled:opacity-50 shadow"
- >
- Next Step
- </button>
- <button
- v-else-if="addChannelStep === 3"
- @click="submitAddChannel"
- class="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg cursor-pointer shadow"
- >
- Create Channel
- </button>
- <button
- v-else-if="addChannelStep === 4"
- @click="finishAddChannel"
- class="px-5 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg cursor-pointer shadow"
- >
- Finish
- </button>
- </div>
- </footer>
-
- </div>
- </div>
- </div>
 
  <!-- ══════ MODAL: Add Document ══════ -->
  <div v-if="showAddDocModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
@@ -1945,122 +1349,6 @@
  <div class="flex justify-end gap-2">
  <button @click="editDocModal.show = false" class="px-4 py-2 border border-border text-muted-foreground font-bold text-xs rounded-lg cursor-pointer">Cancel</button>
  <button @click="saveDocName" class="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg cursor-pointer shadow">Save Name</button>
- </div>
- </div>
- </div>
- </div>
-
- <!-- ══════ MODAL: Create Custom Tag (Popup modal from top New Tag) ══════ -->
- <div v-if="showCreateTagModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
- <div class="bg-card rounded-2xl w-full max-w-2xl shadow-2xl border border-border overflow-hidden">
- <header class="px-6 py-4 border-b border-border flex items-center justify-between bg-muted/50">
- <h3 class="font-bold text-sm text-foreground flex items-center gap-2"><Tag class="w-4 h-4 text-primary" /> Create Custom Tag</h3>
- <button @click="showCreateTagModal = false" class="text-muted-foreground hover:text-foreground cursor-pointer"><X class="w-4 h-4" /></button>
- </header>
- <div class="p-6 space-y-6">
- <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
- <div class="space-y-4">
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Tag Name</label>
- <input type="text" v-model="newTagName" placeholder="e.g. Lead Score 80+" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
- </div>
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Tag Group</label>
- <select v-model="newTagGroup" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary">
- <option v-for="group in tagGroups" :key="group.name" :value="group.name">{{ group.name }}</option>
- </select>
- </div>
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1.5">Color Option</label>
- <div class="grid grid-cols-6 gap-2">
- <button
- v-for="color in tagColors" :key="color.name"
- @click="selectedTagColor = color"
- class="h-8 rounded-lg cursor-pointer transition-all border-2"
- :style="{ backgroundColor: color.bg, borderColor: selectedTagColor.name === color.name ? color.text : 'transparent' }"
- ></button>
- </div>
- </div>
- </div>
- <div class="border border-border rounded-xl p-5 bg-muted/50 space-y-3 flex flex-col items-center justify-center min-h-[180px]">
- <h4 class="font-bold text-xs text-muted-foreground uppercase tracking-wider">Live Badge Preview</h4>
- <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold shadow border border-border"
- :style="{ backgroundColor: selectedTagColor.bg, color: selectedTagColor.text }">
- <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: selectedTagColor.text }"></span>
- {{ newTagName || 'Tag Name' }}
- </span>
- <p class="text-[10px] text-muted-foreground text-center">Placed in: {{ newTagGroup }}</p>
- </div>
- </div>
- <footer class="pt-4 border-t border-border flex justify-end gap-2">
- <button @click="showCreateTagModal = false" class="px-4 py-2 border border-border text-muted-foreground font-bold text-xs rounded-lg cursor-pointer">Cancel</button>
- <button @click="createCustomTagFromModal" :disabled="!newTagName" class="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg cursor-pointer shadow disabled:opacity-50">Create Tag</button>
- </footer>
- </div>
- </div>
- </div>
-
- <!-- ══════ MODAL: Edit Tag ══════ -->
- <div v-if="editTagModal.show" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
- <div class="bg-card rounded-2xl w-full max-w-sm shadow-2xl border border-border">
- <header class="px-6 py-4 border-b border-border flex items-center justify-between bg-muted/50">
- <h3 class="font-bold text-sm text-foreground flex items-center gap-2"><Tag class="w-4 h-4 text-primary" /> Edit Tag</h3>
- <button @click="editTagModal.show = false" class="text-muted-foreground hover:text-foreground cursor-pointer"><X class="w-4 h-4" /></button>
- </header>
- <div class="p-6 space-y-4">
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Tag Name</label>
- <input type="text" v-model="editTagModal.name" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
- </div>
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase mb-1.5">Color</label>
- <div class="grid grid-cols-6 gap-2">
- <button
- v-for="color in tagColors" :key="color.name"
- @click="editTagModal.colorBg = color.bg; editTagModal.colorText = color.text"
- class="h-8 rounded-lg cursor-pointer transition-all border-2"
- :style="{ backgroundColor: color.bg, borderColor: editTagModal.colorBg === color.bg ? color.text : 'transparent' }"
- ></button>
- </div>
- </div>
- <div class="flex justify-center py-2">
- <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold shadow border border-border"
- :style="{ backgroundColor: editTagModal.colorBg, color: editTagModal.colorText }">
- <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: editTagModal.colorText }"></span>
- {{ editTagModal.name }}
- </span>
- </div>
- <div class="flex justify-end gap-2">
- <button @click="editTagModal.show = false" class="px-4 py-2 border border-border text-muted-foreground font-bold text-xs rounded-lg cursor-pointer">Cancel</button>
- <button @click="saveEditTag" class="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg cursor-pointer shadow">Save Changes</button>
- </div>
- </div>
- </div>
- </div>
-
- <!-- ══════ MODAL: Edit Inbox ══════ -->
- <div v-if="editInboxModal.show" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
- <div class="bg-card rounded-2xl w-full max-w-sm shadow-2xl border border-border">
- <header class="px-6 py-4 border-b border-border flex items-center justify-between bg-muted/50">
- <h3 class="font-bold text-sm text-foreground">Edit Channel</h3>
- <button @click="editInboxModal.show = false" class="text-muted-foreground hover:text-foreground cursor-pointer"><X class="w-4 h-4" /></button>
- </header>
- <div class="p-6 space-y-4">
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Channel Name</label>
- <input type="text" v-model="editInboxModal.name" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
- </div>
- <div>
- <label class="block text-[10px] font-bold text-muted-foreground uppercase mb-1">Assign to Team</label>
- <select v-model="editInboxModal.team" class="w-full text-xs bg-card border border-border px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary">
- <option>Sales Team</option>
- <option>Support Team</option>
- <option>Enterprise Team</option>
- </select>
- </div>
- <div class="flex justify-end gap-2 pt-2">
- <button @click="editInboxModal.show = false" class="px-4 py-2 border border-border text-muted-foreground font-bold text-xs rounded-lg cursor-pointer">Cancel</button>
- <button @click="saveEditInbox" class="px-4 py-2 bg-primary text-primary-foreground font-bold text-xs rounded-lg cursor-pointer shadow">Save Changes</button>
  </div>
  </div>
  </div>
@@ -2134,14 +1422,19 @@ import TeamsTab from '../components/settings/TeamsTab.vue';
 import RolesTab from '../components/settings/RolesTab.vue';
 import AutomationTab from '../components/settings/AutomationTab.vue';
 import AIAssistantsTab from '../components/settings/AIAssistantsTab.vue';
+import InboxesTab from '../components/settings/inboxes/InboxesTab.vue';
+import LabelsTab from '../components/settings/LabelsTab.vue';
+import CustomAttributesTab from '../components/settings/CustomAttributesTab.vue';
+import CannedResponsesTab from '../components/settings/CannedResponsesTab.vue';
 import {
  Settings, Sparkles, FileText, Upload, CheckCircle2, Play, Pause,
- Mail, MessageSquare, Tag, Zap, Shield, Users, Smartphone,
+ Mail, MessageSquare, Tags, Zap, Shield, ShieldCheck, Users, Smartphone,
  Loader2, Plus, Pencil, Trash2, X, Search, GripVertical, Copy,
- Globe, Terminal, Check, ArrowLeft, Send, Instagram,
- Bot, Clock, Target, MessageSquareQuote, Sliders, Webhook,
- ShoppingBag, Building, CreditCard, History, BookOpen, Layers,
- ExternalLink, Inbox, User, HelpCircle, ArrowUpRight, ChevronRight,
+ Globe, Terminal, Check, ArrowLeft, ArrowRight, Send, Instagram,
+ Bot, Clock, Timer, Target, MessageSquareQuote, Sliders, SlidersHorizontal, Webhook,
+ ShoppingBag, Store, Building, CreditCard, History, ScrollText, BookOpen, Layers,
+ ExternalLink, Inbox, User, UserCog, KeyRound, ListPlus, Gauge, FileInput, Blocks,
+ Workflow, PlugZap, HelpCircle, ArrowUpRight, ChevronRight,
  AlertCircle, Info, RefreshCw, Cpu, Calendar
 } from 'lucide-vue-next';
 
@@ -2308,27 +1601,8 @@ function simulateAIReply() {
 function applyAIReply() { addToast('Reply Applied', 'AI draft applied to composer.', 'success'); }
 
 // ═══════════════════ SETTINGS ARCHITECTURE & ROUTING ═══════════════════
-const activeTab = ref('search');
-const settingsSearchQuery = ref('');
-
-function switchTab(tabId: string) {
- if (tabId === 'appointments') {
-  router.push('/appointments/settings');
-  return;
- }
- activeTab.value = tabId;
- router.push({ path: '/settings', query: tabId === 'search' ? {} : { tab: tabId } });
-}
-
-watch(() => route.query.tab, (newTab) => {
- if (newTab && typeof newTab === 'string') {
- if (newTab === 'permissions') activeTab.value = 'agents';
- else if (newTab === 'macros') activeTab.value = 'canned-responses';
- else activeTab.value = newTab;
- } else {
- activeTab.value = 'search';
- }
-}, { immediate: true });
+const activeTab = ref('hub');
+const activeCategory = ref('workspace-setup');
 
 interface SettingsItemDef {
  id: string;
@@ -2337,79 +1611,129 @@ interface SettingsItemDef {
  categoryName: string;
  description: string;
  icon: Component;
- keywords: string[];
+ iconTone: string;
  badge?: string;
 }
 
 interface SettingsGroupDef {
  id: string;
  title: string;
+ icon: Component;
  items: SettingsItemDef[];
 }
 
 const settingsGroups: SettingsGroupDef[] = [
  {
- id: 'team-workspace',
- title: 'Team & Workspace',
+ id: 'workspace-setup',
+ title: 'Workspace Setup',
+ icon: SlidersHorizontal,
  items: [
- { id: 'inboxes', name: 'Inboxes', category: 'team-workspace', categoryName: 'Team & Workspace', description: 'Omnichannel communication inboxes (WhatsApp QR, Web Chat, Email, SMS, API).', icon: Inbox, keywords: ['whatsapp', 'qr', 'chat', 'email', 'sms', 'meta', 'channels'] },
- { id: 'teams', name: 'Teams', category: 'team-workspace', categoryName: 'Team & Workspace', description: 'Department and squad groupings with dedicated routing and assignment rules.', icon: Users, keywords: ['groups', 'departments', 'squads', 'routing', 'sales team'] },
- { id: 'agents', name: 'Agents', category: 'team-workspace', categoryName: 'Team & Workspace', description: 'User accounts, permissions, colorful profile avatars, seat status, and invites.', icon: User, keywords: ['reps', 'users', 'members', 'staff', 'seats', 'avatars'] },
- { id: 'roles', name: 'Roles', category: 'team-workspace', categoryName: 'Team & Workspace', description: 'Role-based access control matrix with fine-grained granular permissions.', icon: Shield, keywords: ['permissions', 'access control', 'admin', 'manager', 'policies'] },
- { id: 'custom-attributes', name: 'Custom Attributes', category: 'team-workspace', categoryName: 'Team & Workspace', description: 'Custom data fields and properties for Contacts, Companies, and Deals.', icon: Sliders, keywords: ['fields', 'custom fields', 'properties', 'data model', 'attributes'] },
- { id: 'labels', name: 'Labels', category: 'team-workspace', categoryName: 'Team & Workspace', description: 'Color-coded tags and classification markers for conversations and leads.', icon: Tag, keywords: ['tags', 'categories', 'markers', 'badges', 'classification'] },
+ { id: 'inboxes', name: 'Inboxes', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Manage conversation channels and routing', icon: Inbox, iconTone: 'bg-primary/10 text-primary' },
+ { id: 'agents', name: 'Users', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Configure user settings and permissions', icon: UserCog, iconTone: 'bg-info/10 text-info' },
+ { id: 'teams', name: 'Teams', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Create teams and assign members', icon: Users, iconTone: 'bg-info/10 text-info' },
+ { id: 'roles', name: 'Roles', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Define roles and access levels', icon: KeyRound, iconTone: 'bg-tag-4 text-tag-4-foreground' },
+ { id: 'labels', name: 'Labels', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Organize conversations with labels', icon: Tags, iconTone: 'bg-warning/10 text-warning' },
+ { id: 'custom-attributes', name: 'Custom Attributes', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Add custom fields to contacts', icon: ListPlus, iconTone: 'bg-primary/10 text-primary' },
+ { id: 'sla', name: 'SLA', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Set service level agreements', icon: Timer, iconTone: 'bg-destructive/10 text-destructive' },
+ { id: 'agent-kpi', name: 'Agent KPI', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Set how fast agents act on chats they own', icon: Gauge, iconTone: 'bg-primary/10 text-primary' },
+ { id: 'revenue-targets', name: 'Revenue Targets', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Set and track sales targets', icon: Target, iconTone: 'bg-primary/10 text-primary' },
+ { id: 'appointments', name: 'Appointments', category: 'workspace-setup', categoryName: 'Workspace Setup', description: 'Configure booking types, rules, holidays and calendars', icon: Calendar, iconTone: 'bg-primary/10 text-primary', badge: 'New' },
  ]
  },
  {
- id: 'workflows-productivity',
- title: 'Workflows & Productivity',
+ id: 'integration',
+ title: 'Integration',
+ icon: PlugZap,
  items: [
- { id: 'automation', name: 'Automation', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Event triggers, smart conditions, and automated conversation routing actions.', icon: Zap, keywords: ['rules', 'triggers', 'workflow', 'auto assignment', 'bots'] },
- { id: 'canned-responses', name: 'Canned Responses', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Reusable message templates and keyboard macro shortcuts (e.g. /pricing, /welcome).', icon: MessageSquareQuote, keywords: ['macros', 'templates', 'snippets', 'quick replies', 'shortcuts'] },
- { id: 'sla', name: 'SLA', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Service level agreement policies, first-response targets, and breach escalations.', icon: Clock, keywords: ['service level', 'response time', 'resolution', 'breach', 'escalation'] },
- { id: 'revenue-targets', name: 'Revenue Targets', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Pipeline quotas, quarterly targets, and closed-won commission goals per agent.', icon: Target, keywords: ['quotas', 'pipeline goals', 'sales targets', 'commissions', 'attainment'] },
- { id: 'web-forms', name: 'Web Forms', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Lead generation forms with embed codes, field builders, and conversion tracking.', icon: FileText, keywords: ['forms', 'lead capture', 'embed', 'landing page', 'inquiry'] },
- { id: 'appointments', name: 'Appointments', category: 'workflows-productivity', categoryName: 'Workflows & Productivity', description: 'Appointment types, round-robin assignment, booking rules, reminders, public holidays, and calendar integrations.', icon: Calendar, badge: 'New', keywords: ['appointments', 'calendar', 'booking', 'schedule', 'holidays', 'reminders', 'google meet', 'round robin'] },
+ { id: 'web-forms', name: 'Web Forms', category: 'integration', categoryName: 'Integration', description: 'Embed lead capture forms on your website', icon: FileInput, iconTone: 'bg-info/10 text-info' },
+ { id: 'integrations', name: 'Integrations', category: 'integration', categoryName: 'Integration', description: 'Connect third-party apps and channels', icon: Blocks, iconTone: 'bg-muted text-muted-foreground' },
+ { id: 'webhooks', name: 'Webhooks', category: 'integration', categoryName: 'Integration', description: 'Subscribe to outbound workspace HTTP events', icon: Webhook, iconTone: 'bg-info/10 text-info' },
+ { id: 'marketplace', name: 'Marketplace', category: 'integration', categoryName: 'Integration', description: 'Browse and install vetted extensions', icon: ShoppingBag, iconTone: 'bg-tag-4 text-tag-4-foreground' },
  ]
  },
  {
- id: 'ai-assistant',
- title: 'AI Assistant',
+ id: 'automation-ai',
+ title: 'Automation & AI',
+ icon: Sparkles,
  items: [
- { id: 'ai-assistants', name: 'AI Assistants', category: 'ai-assistant', categoryName: 'AI Assistant', description: 'Build separate assistants for different jobs — one for sales, one for support — each with its own knowledge, rules, and inbox.', icon: Bot, badge: 'New', keywords: ['assistants', 'agents', 'copilot', 'bot', 'knowledge', 'veecotech', 'sales', 'support'] },
- { id: 'ai-behaviour', name: 'AI Behaviour', category: 'ai-assistant', categoryName: 'AI Assistant', description: 'System prompts, tone of voice, guardrails, compliance rules, and topic filters.', icon: Sliders, keywords: ['persona', 'prompt', 'guardrails', 'rules', 'instructions', 'tone'] },
- { id: 'ai-inboxes', name: 'AI Inboxes', category: 'ai-assistant', categoryName: 'AI Assistant', description: 'Enable or disable AI copilot draft suggestions and autonomous auto-pilot by channel.', icon: Cpu, keywords: ['autopilot', 'copilot', 'channel enable', 'threshold', 'handover'] },
- { id: 'ai-playground', name: 'Playground', category: 'ai-assistant', categoryName: 'AI Assistant', description: 'Interactive testing sandbox to simulate conversations and verify response quality.', icon: Terminal, keywords: ['sandbox', 'test', 'simulation', 'chat test', 'prompt debug'] },
- { id: 'ai-training', name: 'Knowledgebase', category: 'ai-assistant', categoryName: 'AI Assistant', description: 'Document indexing, PDF upload training, vector embeddings, and training logs.', icon: BookOpen, keywords: ['knowledge base', 'sops', 'pdf', 'documents', 'training', 'embeddings'] },
+ { id: 'automation', name: 'Automation', category: 'automation-ai', categoryName: 'Automation & AI', description: 'Build workflow rules and triggers', icon: Workflow, iconTone: 'bg-primary/10 text-primary' },
+ { id: 'canned-responses', name: 'Canned Responses', category: 'automation-ai', categoryName: 'Automation & AI', description: 'Save quick reply templates', icon: MessageSquareQuote, iconTone: 'bg-warning/10 text-warning' },
+ { id: 'ai-assistants', name: 'AI Setup', category: 'automation-ai', categoryName: 'Automation & AI', description: 'Build and manage your AI assistants', icon: Bot, iconTone: 'bg-warning/10 text-warning' },
+ { id: 'ai-behaviour', name: 'AI Behaviour', category: 'automation-ai', categoryName: 'Automation & AI', description: 'Configure system prompts, tone and guardrails', icon: Sliders, iconTone: 'bg-tag-4 text-tag-4-foreground' },
+ { id: 'ai-inboxes', name: 'AI Inboxes', category: 'automation-ai', categoryName: 'Automation & AI', description: 'Toggle AI copilot and auto-pilot by channel', icon: Cpu, iconTone: 'bg-info/10 text-info' },
+ { id: 'ai-playground', name: 'Playground', category: 'automation-ai', categoryName: 'Automation & AI', description: 'Test AI responses in an interactive sandbox', icon: Terminal, iconTone: 'bg-muted text-muted-foreground' },
+ { id: 'ai-training', name: 'Knowledgebase', category: 'automation-ai', categoryName: 'Automation & AI', description: 'Upload and train AI on company documents', icon: BookOpen, iconTone: 'bg-primary/10 text-primary' },
  ]
  },
  {
- id: 'ecosystem-system',
- title: 'Ecosystem & System',
+ id: 'account-system',
+ title: 'Account & System',
+ icon: ShieldCheck,
  items: [
- { id: 'integrations', name: 'Integrations', category: 'ecosystem-system', categoryName: 'Ecosystem & System', description: 'Pre-built connectors for Shopify, HubSpot, Stripe, Google Calendar, and Zapier.', icon: Layers, keywords: ['shopify', 'hubspot', 'stripe', 'zapier', 'apps', 'connect'] },
- { id: 'webhooks', name: 'Webhooks', category: 'ecosystem-system', categoryName: 'Ecosystem & System', description: 'Outbound HTTP webhooks subscribed to message, lead, and pipeline events.', icon: Webhook, keywords: ['api', 'rest', 'events', 'payloads', 'endpoints', 'post'] },
- { id: 'marketplace', name: 'Marketplace', category: 'ecosystem-system', categoryName: 'Ecosystem & System', description: 'Browse and install vetted community add-on apps, themes, and extensions.', icon: ShoppingBag, keywords: ['store', 'plugins', 'addons', 'apps', 'extensions'] },
- { id: 'account-settings', name: 'Account Settings', category: 'ecosystem-system', categoryName: 'Ecosystem & System', description: 'General workspace info, inactivity timeouts, timezone, and weekly recap digests.', icon: Building, keywords: ['workspace', 'general', 'timezone', 'email recap', 'timeout', 'company'] },
- { id: 'audit-logs', name: 'Audit Logs', category: 'ecosystem-system', categoryName: 'Ecosystem & System', description: 'Immutable activity log recording user logins, role changes, exports, and edits.', icon: History, keywords: ['security', 'audit trail', 'compliance', 'activity', 'logs'] },
- { id: 'billing', name: 'Billing', category: 'ecosystem-system', categoryName: 'Ecosystem & System', description: 'Subscription tier, seat management, credit card on file, and invoice download history.', icon: CreditCard, keywords: ['subscription', 'plan', 'invoices', 'payment', 'receipts', 'seats'] },
+ { id: 'account-settings', name: 'Account Settings', category: 'account-system', categoryName: 'Account & System', description: 'Manage your account profile', icon: UserCog, iconTone: 'bg-muted text-muted-foreground' },
+ { id: 'audit-logs', name: 'Audit Logs', category: 'account-system', categoryName: 'Account & System', description: 'Review system activity history', icon: ScrollText, iconTone: 'bg-info/10 text-info' },
+ { id: 'billing', name: 'Billing', category: 'account-system', categoryName: 'Account & System', description: 'Manage subscriptions and invoices', icon: CreditCard, iconTone: 'bg-primary/10 text-primary' },
+ { id: 'addons', name: 'Add-ons', category: 'account-system', categoryName: 'Account & System', description: 'Browse and activate add-on modules', icon: Store, iconTone: 'bg-tag-4 text-tag-4-foreground' },
  ]
  }
 ];
 
-const allSettingsItems = computed(() => {
- return settingsGroups.flatMap(g => g.items);
-});
+const allSettingsItems = computed(() => settingsGroups.flatMap(g => g.items));
 
-const filteredSettingsItems = computed(() => {
- const q = settingsSearchQuery.value.trim().toLowerCase();
- if (!q) return allSettingsItems.value;
- return allSettingsItems.value.filter(item => {
- return item.name.toLowerCase().includes(q) ||
- item.description.toLowerCase().includes(q) ||
- item.categoryName.toLowerCase().includes(q) ||
- item.keywords.some(k => k.toLowerCase().includes(q));
- });
+const currentCategoryGroup = computed(() =>
+ settingsGroups.find(g => g.id === activeCategory.value) ?? settingsGroups[0]
+);
+
+const activeItemMeta = computed(() =>
+ allSettingsItems.value.find(item => item.id === activeTab.value)
+);
+
+function selectCategory(categoryId: string) {
+ activeCategory.value = categoryId;
+}
+
+function backToHub() {
+ activeTab.value = 'hub';
+ router.push({ path: '/settings' });
+}
+
+function switchTab(tabId: string) {
+ if (tabId === 'appointments') {
+  router.push('/appointments/settings');
+  return;
+ }
+ if (tabId === 'addons') {
+  router.push('/addons');
+  return;
+ }
+ const item = allSettingsItems.value.find(i => i.id === tabId);
+ if (item) activeCategory.value = item.category;
+ activeTab.value = tabId;
+ router.push({ path: '/settings', query: tabId === 'hub' ? {} : { tab: tabId } });
+}
+
+watch(() => route.query.tab, (newTab) => {
+ if (newTab && typeof newTab === 'string') {
+  const resolved =
+   newTab === 'permissions' ? 'agents'
+   : newTab === 'macros' ? 'canned-responses'
+   : newTab === 'search' ? 'hub'
+   : newTab;
+  activeTab.value = resolved;
+  const item = allSettingsItems.value.find(i => i.id === resolved);
+  if (item) activeCategory.value = item.category;
+ } else {
+  activeTab.value = 'hub';
+ }
+}, { immediate: true });
+
+// Agent KPI state
+const agentKpiSettings = ref({
+ firstActionMinutes: 5,
+ followUpMinutes: 15,
+ idleEscalationMinutes: 60,
+ dailyResolutionGoal: 25,
+ businessHoursOnly: true,
 });
 
 // ═══════════════════ NEW TAB MOCK STATES ═══════════════════
@@ -2436,63 +1760,7 @@ function removeRecipient(name: string) {
  addToast('Recipient Removed', `${name} removed from recap list.`, 'warning');
 }
 
-// Canned Responses
-interface CannedResponse { id: number; shortcut: string; title: string; content: string; category: string; uses: number; }
-const cannedResponses = ref<CannedResponse[]>([
- { id: 1, shortcut: '/pricing', title: 'Standard Pricing Tiers', content: 'Hi {{contact.name}}, here is our 2026 pricing schedule: Starter at RM199/mo, Pro at RM499/mo, Enterprise custom.', category: 'Sales', uses: 342 },
- { id: 2, shortcut: '/welcome', title: 'New Customer Welcome', content: 'Welcome to RakanSales, {{contact.name}}! Our customer success team is here to assist you 24/7.', category: 'General', uses: 890 },
- { id: 3, shortcut: '/bank-details', title: 'Bank Wire Details', content: 'Please remit payment to: Maybank Account 5140-1234-5678 (VeecoTech RakanSales Sdn Bhd).', category: 'Finance', uses: 175 },
- { id: 4, shortcut: '/meeting', title: 'Schedule Product Demo', content: 'Would you be open for a 15-minute product walk-through this week? You can book directly: rakansales.com/demo/{{agent.name}}', category: 'Sales', uses: 512 },
- { id: 5, shortcut: '/followup', title: 'Post-Demo Followup', content: 'Thanks for attending our demo session earlier, {{contact.name}}! Attached is the summary deck and next steps.', category: 'Sales', uses: 220 },
-]);
-const cannedSearch = ref('');
-const cannedCategory = ref('All');
-const showAddCannedModal = ref(false);
-const newCannedShortcut = ref('');
-const newCannedTitle = ref('');
-const newCannedContent = ref('');
-const newCannedCat = ref('Sales');
-
-const filteredCannedResponses = computed(() => {
- return cannedResponses.value.filter(c => {
- const matchCat = cannedCategory.value === 'All' || c.category === cannedCategory.value;
- const matchSearch = !cannedSearch.value || c.shortcut.toLowerCase().includes(cannedSearch.value.toLowerCase()) || c.title.toLowerCase().includes(cannedSearch.value.toLowerCase()) || c.content.toLowerCase().includes(cannedSearch.value.toLowerCase());
- return matchCat && matchSearch;
- });
-});
-
-function saveCannedResponse() {
- if (!newCannedShortcut.value || !newCannedTitle.value || !newCannedContent.value) return;
- cannedResponses.value.unshift({
- id: Date.now(),
- shortcut: newCannedShortcut.value.startsWith('/') ? newCannedShortcut.value : `/${newCannedShortcut.value}`,
- title: newCannedTitle.value,
- content: newCannedContent.value,
- category: newCannedCat.value,
- uses: 0
- });
- showAddCannedModal.value = false;
- newCannedShortcut.value = '';
- newCannedTitle.value = '';
- newCannedContent.value = '';
- addToast('Canned Response Created', 'New macro template is ready for use.', 'success');
-}
-
-// Custom Attributes
-interface CustomAttribute { id: number; name: string; key: string; entity: 'Contact' | 'Company' | 'Deal'; type: string; required: boolean; }
-const customAttributesList = ref<CustomAttribute[]>([
- { id: 1, name: 'Industry Sector', key: 'contact.industry', entity: 'Contact', type: 'Dropdown', required: true },
- { id: 2, name: 'Annual Revenue (MYR)', key: 'company.annual_revenue', entity: 'Company', type: 'Number', required: false },
- { id: 3, name: 'Contract Renewal Date', key: 'deal.renewal_date', entity: 'Deal', type: 'Date', required: true },
- { id: 4, name: 'Decision Maker Confirmed', key: 'contact.is_decision_maker', entity: 'Contact', type: 'Boolean', required: false },
- { id: 5, name: 'Lead Source Detail', key: 'contact.source_detail', entity: 'Contact', type: 'Text', required: false },
- { id: 6, name: 'Tax ID / SST Reg', key: 'company.tax_id', entity: 'Company', type: 'Text', required: false },
-]);
-const attributeEntityFilter = ref('All');
-const filteredCustomAttributes = computed(() => {
- if (attributeEntityFilter.value === 'All') return customAttributesList.value;
- return customAttributesList.value.filter(a => a.entity === attributeEntityFilter.value);
-});
+// Canned Responses & Custom Attributes are handled by CannedResponsesTab.vue & CustomAttributesTab.vue via useWorkspaceSettingsStore
 
 // SLA Policies
 const slaPolicies = ref([
@@ -2607,243 +1875,11 @@ const billingInvoices = ref([
  { id: 'INV-2026-007', date: 'Jul 01, 2026', amount: 'RM 499.00', status: 'Paid' },
 ]);
 
-// ═══════════════════ EXISTING INBOXES & GUIDED WIZARD ═══════════════════
+// ═══════════════════ INBOXES MODULE ═══════════════════
+// Handled by src/components/settings/inboxes/InboxesTab.vue + src/stores/inboxes.ts
 
-interface Inbox { id: number; name: string; type: string; icon: Component; colorBg: string; colorText: string; details: string; assignedTeam: string; active: boolean; isDefault?: boolean; }
-const connectedInboxes = ref<Inbox[]>([
- { id: 1, name: 'Support Email', type: 'Email', icon: Mail, colorBg: 'bg-info/15', colorText: 'text-info', details: 'support@rakansales.com', assignedTeam: 'Support Team', active: true, isDefault: true },
- { id: 2, name: 'Website Live Chat', type: 'Live Chat', icon: MessageSquare, colorBg: 'bg-tag-1', colorText: 'text-tag-1-foreground', details: 'rakansales.com widget', assignedTeam: 'Sales Team', active: true },
- { id: 3, name: 'Sales WhatsApp', type: 'WhatsApp', icon: Smartphone, colorBg: 'bg-success/15', colorText: 'text-success', details: '+60 12-555 0001', assignedTeam: 'Sales Team', active: false },
-]);
-
-let inboxIdCounter = 10;
-const activeInboxSubTab = ref('channels');
-const showAddInboxModal = ref(false);
-const addChannelStep = ref(1);
-const selectedChannelProvider = ref('');
-const newInboxName = ref('');
-const newInboxDetails = ref('');
-const newInboxAssigned = ref('Sales Team');
-const inboxSelectedAgents = ref<number[]>([]);
-const whatsappStep = ref(1);
-const qrSecondsRemaining = ref(299);
-let qrTimerInterval: any = null;
-const qrTimerFormatted = computed(() => {
- const m = Math.floor(qrSecondsRemaining.value / 60);
- const s = qrSecondsRemaining.value % 60;
- return `${m}:${s.toString().padStart(2, '0')}`;
-});
-
-const wizardSteps = [
- { number: 1, title: 'Choose Channel', desc: 'Choose the provider you want to integrate with Rakansales.' },
- { number: 2, title: 'Create Inbox', desc: 'Authenticate your account and create an inbox.' },
- { number: 3, title: 'Add Agents', desc: 'Add agents to the created inbox.' },
- { number: 4, title: 'Voilà!', desc: 'You are all set to go!' }
-];
-
-const channelProviders = [
- { name: 'Website', desc: 'Create a live-chat widget', icon: Globe, logoUrl: 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/globe.svg', colorBg: 'bg-info/15', colorText: 'text-info' },
- { name: 'Facebook', desc: 'Connect your Facebook page', icon: MessageSquare, logoUrl: 'https://cdn.simpleicons.org/facebook/1877F2', colorBg: 'bg-tag-1', colorText: 'text-tag-1-foreground' },
- { name: 'WhatsApp', desc: 'Support your customers on WhatsApp', icon: Smartphone, logoUrl: 'https://cdn.simpleicons.org/whatsapp/25D366', colorBg: 'bg-success/15', colorText: 'text-success' },
- { name: 'SMS', desc: 'Integrate SMS channel with Twilio or bandwidth', icon: Smartphone, logoUrl: 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/mail.svg', colorBg: 'bg-tag-2', colorText: 'text-tag-2-foreground' },
- { name: 'Email', desc: 'Connect with Gmail, Outlook, or other providers', icon: Mail, logoUrl: 'https://cdn.simpleicons.org/gmail/EA4335', colorBg: 'bg-info/15', colorText: 'text-info' },
- { name: 'API', desc: 'Make a custom channel using our API', icon: Terminal, logoUrl: 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/code.svg', colorBg: 'bg-muted', colorText: 'text-foreground' },
- { name: 'Telegram', desc: 'Configure Telegram channel using Bot token', icon: Send, logoUrl: 'https://cdn.simpleicons.org/telegram/0088cc', colorBg: 'bg-tag-2', colorText: 'text-tag-2-foreground' },
- { name: 'Line', desc: 'Integrate your Line channel', icon: MessageSquare, logoUrl: 'https://cdn.simpleicons.org/line/06C755', colorBg: 'bg-success/15', colorText: 'text-success' },
- { name: 'Instagram', desc: 'Connect your instagram account', icon: Instagram, logoUrl: 'https://cdn.simpleicons.org/instagram/E1306C', colorBg: 'bg-tag-3', colorText: 'text-tag-3-foreground' },
- { name: 'TikTok', desc: 'Connect your TikTok Business inbox', icon: MessageSquare, logoUrl: 'https://cdn.simpleicons.org/tiktok/000000', colorBg: 'bg-muted', colorText: 'text-foreground' },
-];
-
-function openAddChannelWizard() {
- selectedChannelProvider.value = '';
- newInboxName.value = '';
- newInboxDetails.value = '';
- newInboxAssigned.value = 'Sales Team';
- inboxSelectedAgents.value = [];
- addChannelStep.value = 1;
- whatsappStep.value = 1;
- showAddInboxModal.value = true;
-}
-function selectChannelProvider(provider: any) {
- selectedChannelProvider.value = provider.name;
- newInboxName.value = `${provider.name} Inbox`;
- if (provider.name === 'Email') newInboxDetails.value = 'sales@company.com';
- else if (provider.name === 'Website') newInboxDetails.value = 'company.com';
- else if (provider.name === 'WhatsApp' || provider.name === 'SMS') newInboxDetails.value = '+60 12-345 6789';
- else newInboxDetails.value = 'api-key-928420';
-}
-function startSimulatedQR() {
- whatsappStep.value = 3;
- qrSecondsRemaining.value = 299;
- addToast('Simulating Connection', 'Waiting for WhatsApp QR code scan...');
- 
- if (qrTimerInterval) clearInterval(qrTimerInterval);
- qrTimerInterval = window.setInterval(() => {
- if (qrSecondsRemaining.value > 0) {
- qrSecondsRemaining.value--;
- }
- }, 1000);
-
- setTimeout(() => {
- whatsappStep.value = 4;
- if (qrTimerInterval) {
- clearInterval(qrTimerInterval);
- qrTimerInterval = null;
- }
- addToast('WhatsApp Connected', 'Multi-device session initialized successfully.', 'success');
- }, 3500);
-}
-function wizardNext() {
- if (addChannelStep.value === 2 && selectedChannelProvider.value === 'WhatsApp' && whatsappStep.value !== 4) {
- addToast('Authentication Required', 'Please connect your WhatsApp account first.', 'warning');
- return;
- }
- addChannelStep.value++;
-}
-function wizardBack() {
- if (qrTimerInterval) {
- clearInterval(qrTimerInterval);
- qrTimerInterval = null;
- }
- if (addChannelStep.value === 2 && selectedChannelProvider.value === 'WhatsApp') {
- if (whatsappStep.value > 1) {
- whatsappStep.value = 1;
- return;
- }
- }
- if (addChannelStep.value === 3 && selectedChannelProvider.value === 'WhatsApp') {
- whatsappStep.value = 4;
- }
- addChannelStep.value--;
-}
-function submitAddChannel() {
- addChannelStep.value = 4;
-}
-function finishAddChannel() {
- const provider = channelProviders.find(p => p.name === selectedChannelProvider.value) || channelProviders[0];
- connectedInboxes.value.push({
- id: ++inboxIdCounter,
- name: newInboxName.value,
- type: selectedChannelProvider.value,
- icon: provider.icon,
- colorBg: provider.colorBg,
- colorText: provider.colorText,
- details: newInboxDetails.value,
- assignedTeam: newInboxAssigned.value,
- active: true
- });
- showAddInboxModal.value = false;
- addToast('Channel Integrated', `"${newInboxName.value}" is now active.`, 'success');
-}
-function closeAddChannelWizard() {
- if (qrTimerInterval) {
- clearInterval(qrTimerInterval);
- qrTimerInterval = null;
- }
- showAddInboxModal.value = false;
-}
-
-interface RoutingRule { id: number; condition: string; action: string; active: boolean; }
-const routingRules = ref<RoutingRule[]>([
- { id: 1, condition: 'tag = Enterprise', action: 'Route to Enterprise Team', active: true },
- { id: 2, condition: 'lead score > 80', action: 'Assign to Senior Rep', active: true },
- { id: 3, condition: 'channel = WhatsApp', action: 'Apply tag [WhatsApp Lead]', active: false },
-]);
-
-function removeInbox(id: number) { connectedInboxes.value = connectedInboxes.value.filter(i => i.id !== id); addToast('Channel Removed', 'Channel disconnected.', 'warning'); }
-function testInboxConnection(inbox: Inbox) { addToast('Connection OK', `${inbox.name} responded with status 200.`, 'success'); }
-const editInboxModal = ref({ show: false, id: 0, name: '', team: '' });
-function editInbox(inbox: Inbox) {
- editInboxModal.value = { show: true, id: inbox.id, name: inbox.name, team: inbox.assignedTeam };
-}
-function saveEditInbox() {
- const inbox = connectedInboxes.value.find(i => i.id === editInboxModal.value.id);
- if (inbox) { inbox.name = editInboxModal.value.name; inbox.assignedTeam = editInboxModal.value.team; addToast('Channel Updated', `${inbox.name} settings saved.`, 'success'); }
- editInboxModal.value.show = false;
-}
-
-// ═══════════════════ TAB 3: CUSTOM TAGS & LABELS ═══════════════════
-interface TagLabel { name: string; colorBg: string; colorText: string; group: string; usageCount: number; }
-const tagSearch = ref('');
-const tagGroups = [
- { name: 'Marketing' },
- { name: 'Sales' },
- { name: 'Support' },
-];
-const activeLabels = ref<TagLabel[]>([
-  { name: 'Partner', colorBg: 'var(--tag-4)', colorText: 'var(--tag-4-foreground)', group: 'Sales', usageCount: 12 },
-  { name: 'Enterprise', colorBg: 'var(--tag-1)', colorText: 'var(--tag-1-foreground)', group: 'Sales', usageCount: 34 },
-  { name: 'Warm Lead', colorBg: 'var(--tag-2)', colorText: 'var(--tag-2-foreground)', group: 'Marketing', usageCount: 56 },
-  { name: 'Trade Show Lead', colorBg: 'var(--tag-3)', colorText: 'var(--tag-3-foreground)', group: 'Marketing', usageCount: 8 },
-  { name: 'VIP Client', colorBg: 'var(--tag-5)', colorText: 'var(--tag-5-foreground)', group: 'Sales', usageCount: 5 },
-  { name: 'Bug Report', colorBg: 'var(--tag-5)', colorText: 'var(--tag-5-foreground)', group: 'Support', usageCount: 23 },
-  { name: 'Feature Request', colorBg: 'var(--tag-4)', colorText: 'var(--tag-4-foreground)', group: 'Support', usageCount: 17 },
-]);
-const showCreateTagModal = ref(false);
-const tagColors = [
-  { name: 'Emerald', bg: 'var(--tag-2)', text: 'var(--tag-2-foreground)' },
-  { name: 'Blue', bg: 'var(--tag-1)', text: 'var(--tag-1-foreground)' },
-  { name: 'Purple', bg: 'var(--tag-4)', text: 'var(--tag-4-foreground)' },
-  { name: 'Amber', bg: 'var(--tag-3)', text: 'var(--tag-3-foreground)' },
-  { name: 'Rose', bg: 'var(--tag-5)', text: 'var(--tag-5-foreground)' },
-  { name: 'Cyan', bg: 'var(--tag-6)', text: 'var(--tag-6-foreground)' },
-];
-const newTagName = ref('');
-const newTagGroup = ref('Marketing');
-const selectedTagColor = ref(tagColors[3]);
-
-const inlineAddGroup = ref<string | null>(null);
-const inlineTagName = ref('');
-
-function startInlineAdd(groupName: string) {
- inlineAddGroup.value = groupName;
- inlineTagName.value = '';
-}
-function submitInlineTag(groupName: string) {
- const cleanName = inlineTagName.value.trim();
- if (!cleanName) {
- inlineAddGroup.value = null;
- return;
- }
- const color = tagColors[Math.floor(Math.random() * tagColors.length)];
- activeLabels.value.push({
- name: cleanName,
- colorBg: color.bg,
- colorText: color.text,
- group: groupName,
- usageCount: 0
- });
- addToast('Tag Created', `[${cleanName}] added to ${groupName}.`, 'success');
- inlineAddGroup.value = null;
- inlineTagName.value = '';
-}
-
-function filteredLabelsByGroup(group: string) {
- return activeLabels.value.filter(l => l.group === group && (tagSearch.value === '' || l.name.toLowerCase().includes(tagSearch.value.toLowerCase())));
-}
-function createCustomTagFromModal() {
- if (!newTagName.value.trim()) return;
- activeLabels.value.push({
- name: newTagName.value.trim(),
- colorBg: selectedTagColor.value.bg,
- colorText: selectedTagColor.value.text,
- group: newTagGroup.value,
- usageCount: 0
- });
- addToast('Tag Created', `[${newTagName.value.trim()}] added to ${newTagGroup.value}.`, 'success');
- newTagName.value = '';
- showCreateTagModal.value = false;
-}
-function removeLabel(name: string) { activeLabels.value = activeLabels.value.filter(l => l.name !== name); addToast('Tag Removed', `Label [${name}] deleted.`, 'warning'); }
-const editTagModal = ref({ show: false, originalName: '', name: '', colorBg: '', colorText: '' });
-function editLabel(label: TagLabel) {
- editTagModal.value = { show: true, originalName: label.name, name: label.name, colorBg: label.colorBg, colorText: label.colorText };
-}
-function saveEditTag() {
- const label = activeLabels.value.find(l => l.name === editTagModal.value.originalName);
- if (label) { label.name = editTagModal.value.name; label.colorBg = editTagModal.value.colorBg; label.colorText = editTagModal.value.colorText; addToast('Tag Updated', `[${label.name}] updated successfully.`, 'success'); }
- editTagModal.value.show = false;
-}
+// ═══════════════════ TAB 3: LABELS ═══════════════════
+// Handled by src/components/settings/LabelsTab.vue + src/stores/workspaceSettings.ts
 
 // ═══════════════════ TAB 4: AUTOMATION & MACROS ═══════════════════
 // Handled by AutomationTab.vue component

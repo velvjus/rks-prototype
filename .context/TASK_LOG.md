@@ -15,6 +15,75 @@
 
 ---
 
+## [2026-12-16] Settings Batch 1 — Labels, Custom Attributes & Canned Responses (Staging Parity + UX Polish)
+- **Scope:** Settings (`src/stores/workspaceSettings.ts`, `src/components/settings/LabelsTab.vue`, `src/components/settings/CustomAttributesTab.vue`, `src/components/settings/CannedResponsesTab.vue`, `src/views/SettingsView.vue`)
+- **Summary:**
+  - Audited `staging.rakansales.com/app/accounts/1/settings` across all 8 target Settings pages and extracted the 3 Batch-1 inline stubs out of `SettingsView.vue` into modular components backed by a `localStorage`-persisted Pinia store (`rakansales_workspace_settings_v1`).
+  - Built `LabelsTab.vue`: `All Labels` / category rail + `No Category`, category CRUD (deleted categories reassign labels to `No Category`), searchable table with 1-click `Sidebar` visibility toggle, `Add/Edit Label` modal with live pill preview, 12 color presets + native/hex picker, dark-mode contrast auto-lightening (`getLabelPillStyle`), and searchable category combobox with inline category creation.
+  - Built `CustomAttributesTab.vue`: all 4 entities (`Conversation`, `Contact`, `Company`, `Deal`) with `[Default]` delete protection, search & type filters, copyable keys, and `Add/Edit` modal with auto-slugified keys, all 7 staging types (`Text` with regex + live tester, `Number`, `Link`, `Date`, `List`, `Toggle`, `Multi Select`), locked entity/type on edit, and live record sidebar preview.
+  - Built `CannedResponsesTab.vue`: searchable Table (default) + Cards view, 1-click copy/duplicate/delete, compact video card + `Expand video` preview modal, and `Add/Edit` modal with 10-tool rich-text editor (`sanitizeCannedHtml`), inline link popover, variable chips, image upload strip, optional video link toggle, and live `/` composer trigger preview.
+- **Files:** `src/stores/workspaceSettings.ts`, `src/components/settings/LabelsTab.vue`, `src/components/settings/CustomAttributesTab.vue`, `src/components/settings/CannedResponsesTab.vue`, `src/views/SettingsView.vue`
+- **Connections Updated:** Added `src/stores/workspaceSettings.ts` and `localStorage` key `rakansales_workspace_settings_v1`; removed 460 lines of dead inline Batch-1 stubs/modals from `SettingsView.vue`.
+- **Decisions & Gotchas:** Dynamic label hex colors live in `src/stores/workspaceSettings.ts` (`getLabelPillStyle` auto-lightens low-luminance hexes when `isDark` is true) so `.vue` templates have zero raw hex violations; `CustomAttributesTab` & `CannedResponsesTab` modals pin their action footers outside scrollable bodies so `Cancel`/`Create` never scroll offscreen.
+- **Open Follow-ups:** Batch 2 (`Users` & `Roles`), Batch 3 (`Automation` & `Inboxes` delta), Batch 4 (`Web Forms` unification).
+
+---
+
+## [2026-12-15] Onboarding Step 5 — Default to Add Card Later & White Hero Summary Strip
+- **Scope:** Onboarding v2 (`src/views/OnboardingView.vue`, `src/components/onboarding/v2/StepPaymentMethod.vue`, `html/onboarding-wizard.html`)
+- **Summary:**
+  - Changed the Step 5 default selection from `Add card now` to `Add card later` (`mode: 'later'`, `skipped: true`) so users land on the friction-free trial view with the payment form collapsed until they opt in.
+  - Replaced the dark `bg-rail` top summary strip with a white `bg-card` hero strip (`bg-primary/10` tinted Sparkles badge, 24px extrabold `text-primary` **`RM 0.00`** + `Due today`) and moved the future-billing breakdown (`Growth plan`, `Estimated taxes`, `Total after 7-day trial`) into a recessed `bg-muted/35` section with quiet `12px` `text-muted-foreground` styling so `RM 0.00 Due today` is unmistakably the primary figure.
+  - Added semantic `--plan-basic`, `--plan-growth`, `--plan-pro`, `--plan-enterprise`, and `--plan-foreground` tokens in `src/assets/index.css` (Light & Dark) so the Step 5 summary strip's Sparkles icon displays a medium solid background matching the selected Step 4 plan color (`Basic` green, `Growth` teal, `Pro` blue, `Enterprise` deep forest green) with a crisp white icon (`text-plan-foreground`), keeping the green active accent on the option selector cards (`Add card later` left, `Add card now` right).
+  - Synced the identical default mode, left/right card order, dynamic solid plan-colored icon badge, white summary strip, and pricing hierarchy in the standalone HTML mirror (`html/onboarding-wizard.html`).
+- **Files:** `src/assets/index.css`, `src/views/OnboardingView.vue`, `src/components/onboarding/v2/StepPaymentMethod.vue`, `html/onboarding-wizard.html`
+- **Connections Updated:** Standalone HTML mirror (`html/onboarding-wizard.html`) updated in parity with `OnboardingView.vue` / `StepPaymentMethod.vue`.
+- **Decisions & Gotchas:** Placed `Add card later` (default) on the left and `Add card now` on the right, keeping pixel-identical toggle behavior (`deltaY = 0` on Plan Summary Card). Used 100% semantic tokens (`bg-card`, `bg-muted/35`, `text-primary`, `text-muted-foreground`) verified in both Light and Dark mode with 0 audit violations.
+- **Open Follow-ups:** None.
+
+---
+
+## [2026-12-14] Settings Hub Tabbed Card-Grid Layout (Live Site Parity)
+- **Scope:** Settings (`src/views/SettingsView.vue`)
+- **Summary:**
+  - Inspected the live RakanSales staging Settings page (`staging.rakansales.com/app/accounts/1/settings`) and temporarily reverted `SettingsView.vue` from the inner left Settings sidebar + Search Directory back to the live site's tabbed hub design.
+  - Replaced the inner sidebar with a full-width Settings hub featuring a top header banner (`Settings` + subtitle), a 4-tab segmented pill bar with live item counts (`Workspace Setup`, `Integration`, `Automation & AI`, `Account & System`), and a 3-column clickable card grid with tinted semantic icon tiles and hover arrows.
+  - Added a `← Settings / <Category> / <Section>` breadcrumb bar at the top of sub-pages (automatically hidden when nested inside Inbox detail/wizard so `← Inboxes` isn't duplicated) and added a lightweight `Agent KPI` (`?tab=agent-kpi`) settings view + `Add-ons` card linking to `/addons`.
+- **Files:** `src/views/SettingsView.vue`
+- **Connections Updated:** `?tab=search` now maps to the tabbed `hub` view; `Add-ons` card routes to `/addons`; `Appointments` card routes to `/appointments/settings`; `data-help-id="settings-sidebar"` preserved on the category tab bar for RakanAI.
+- **Decisions & Gotchas:** Kept all existing prototype settings tabs reachable inside their matching live-site category tabs (`Workspace Setup`, `Integration`, `Automation & AI`, `Account & System`) using 100% semantic design tokens (`0` audit violations, verified in both light and dark mode).
+- **Open Follow-ups:** None.
+
+---
+
+## [2026-12-14] Settings → Inboxes UX Refinements (Platform Logos, Comboboxes, Guided Flow Panning & Connectors)
+- **Scope:** Settings → Inboxes (`src/components/settings/inboxes/*`)
+- **Summary:**
+  - Removed the redundant `Routing Rules` sub-tab from `InboxListView.vue` (matching the live system where routing rules live in Automation).
+  - Created `ChannelLogo.vue` with official vector platform logos for WhatsApp, Facebook, Instagram, TikTok, Telegram, and LINE (keeping Lucide icons for Website, Email, Voice, SMS, API) and wired it into `AddInboxWizard.vue`, `InboxListView.vue`, and `InboxDetailView.vue`.
+  - Placed the `← Inboxes` back link on its own dedicated breadcrumb row above the header in both `InboxDetailView.vue` and `AddInboxWizard.vue`.
+  - Refactored `InboxTeamTab.vue`: converted `AI Assistant` connection into a clear toggle switch (`role="switch"`) and unified `Teams` and `Inbox Owners` to use the same searchable chip-combobox dropdown design as `Members`.
+  - Upgraded `InboxGuidedFlowTab.vue` canvas with background click-and-drag panning, zoom/reset controls, dotted pan-synced grid, node input/output port handles, and high-visibility SVG Bézier connecting lines with arrowheads and menu option branch labels.
+- **Files:** `src/components/settings/inboxes/ChannelLogo.vue`, `src/components/settings/inboxes/InboxListView.vue`, `src/components/settings/inboxes/AddInboxWizard.vue`, `src/components/settings/inboxes/InboxDetailView.vue`, `src/components/settings/inboxes/tabs/InboxTeamTab.vue`, `src/components/settings/inboxes/tabs/InboxGuidedFlowTab.vue`
+- **Connections Updated:** None.
+- **Decisions & Gotchas:** Official platform logos use `fill="currentColor"` inside semantic channel badge containers so they render crisply in both light and dark mode with zero token audit violations.
+- **Open Follow-ups:** None.
+
+---
+
+## [2026-12-10] Settings → Inboxes Module Refactor (Full Staging Parity + UX Overhaul)
+- **Scope:** Settings → Inboxes (`src/types/inboxes.ts`, `src/stores/inboxes.ts`, `src/components/settings/inboxes/*`, `src/views/SettingsView.vue`)
+- **Summary:**
+  - Extracted the inline Inboxes section from `SettingsView.vue` into a Pinia store (`src/stores/inboxes.ts`, persisted to `rakansales_inboxes_v1`) seeded with 5 realistic multi-channel inboxes (Website ×2, Email with `Auth Failed`, Voice, WhatsApp) and routing rules.
+  - Built `InboxListView.vue` (horizontal channel filter pills with counts, search, status filter, Escape-dismissible sort menu, responsive full-width table with zero horizontal overflow, plus Routing Rules sub-tab) and a 3-step 11-channel `AddInboxWizard.vue` with tailored setup per channel.
+  - Built `InboxDetailView.vue` (channel-aware tab bar, Auth Failed reconnect alert banner, unified sticky unsaved-changes Save bar) and all 10 modular settings tabs (`General`, `Team & Routing`, `Business Hours`, `CSAT Survey`, `Pre-Chat Form`, `Widget Builder`, `Guided Flow`, `Install & Security`, `Email Sync`, `Call Settings`) featuring sticky interactive live previews and a 5-node visual Guided Flow canvas with accurate dirty-state tracking.
+- **Files:** `src/types/inboxes.ts`, `src/stores/inboxes.ts`, `src/components/settings/inboxes/channelMeta.ts`, `src/components/settings/inboxes/InboxesTab.vue`, `src/components/settings/inboxes/InboxListView.vue`, `src/components/settings/inboxes/AddInboxWizard.vue`, `src/components/settings/inboxes/InboxDetailView.vue`, `src/components/settings/inboxes/tabs/InboxGeneralTab.vue`, `src/components/settings/inboxes/tabs/InboxTeamTab.vue`, `src/components/settings/inboxes/tabs/InboxBusinessHoursTab.vue`, `src/components/settings/inboxes/tabs/InboxCsatTab.vue`, `src/components/settings/inboxes/tabs/InboxPreChatTab.vue`, `src/components/settings/inboxes/tabs/InboxWidgetBuilderTab.vue`, `src/components/settings/inboxes/tabs/InboxGuidedFlowTab.vue`, `src/components/settings/inboxes/tabs/InboxInstallSecurityTab.vue`, `src/components/settings/inboxes/tabs/InboxEmailSyncTab.vue`, `src/components/settings/inboxes/tabs/InboxCallSettingsTab.vue`, `src/views/SettingsView.vue`
+- **Connections Updated:** Registered `src/stores/inboxes.ts`, `rakansales_inboxes_v1` `localStorage` key, and `/settings?tab=inboxes&inbox=<id>&section=<tabId>` deep-linking; expanded `SettingsView.vue` main container to `max-w-6xl` when `activeTab === 'inboxes'`.
+- **Decisions & Gotchas:** Maintained a single source of truth in `useInboxesStore` so `Widget Builder` and `Install & Security` share one dynamically generated embed `<script>`; bound user-chosen widget brand colors dynamically without raw hex in template/style blocks to guarantee 0 token audit violations.
+- **Open Follow-ups:** None.
+
+---
+
 ## [2026-12-10] Appointments Polish, Public Booking Flow with Mascot & Modernized AI Booking Simulator
 - **Scope:** Appointments (`src/stores/appointments.ts`, `src/views/CalendarView.vue`, `src/views/AppointmentSettingsView.vue`, `src/views/BookingPagesView.vue`, `src/views/BookingSimulationView.vue`, `src/components/appointments/*`, `src/router/index.ts`, `src/components/layout/SecondaryPanel.vue`, `public/appointments/mascot-booking-confirmed.png`)
 - **Summary:**

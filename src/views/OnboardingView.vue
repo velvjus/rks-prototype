@@ -363,7 +363,7 @@ const formData = reactive({
     prepopulateDemoData: false,
   },
   payment: {
-    mode: 'now' as 'now' | 'later',
+    mode: 'later' as 'now' | 'later',
     cardNumber: '',
     cardExpiry: '',
     cardCvc: '',
@@ -381,7 +381,7 @@ const formData = reactive({
     registrationType: '',
     contactDialCode: '+60',
     contactNumber: '',
-    skipped: false,
+    skipped: true,
   },
 });
 
